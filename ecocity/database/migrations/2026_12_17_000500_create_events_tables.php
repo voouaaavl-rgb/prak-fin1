@@ -1,12 +1,14 @@
 <?php
 
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Migrations\Migration; // Migration — базовый класс миграции
+use Illuminate\Database\Schema\Blueprint; // Blueprint — описание столбцов и индексов таблицы
+use Illuminate\Support\Facades\DB; // DB — фасад для транзакций и SQL-запросов к базе данных
+use Illuminate\Support\Facades\Schema; // Schema — фасад для создания и изменения таблиц
 
+/** Миграция: мероприятия и история их статусов; CHECK-ограничения дат и лимита */
 return new class extends Migration
 {
+    /** Создание таблиц, индексов и ограничений. */
     public function up(): void
     {
         Schema::create('events', function (Blueprint $table) {
@@ -52,6 +54,7 @@ return new class extends Migration
         });
     }
 
+    /** Откат миграции: удаление созданного. */
     public function down(): void
     {
         Schema::dropIfExists('event_status_histories');

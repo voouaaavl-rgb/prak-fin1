@@ -2,11 +2,13 @@
 
 namespace Database\Seeders;
 
-use App\Models\Direction;
-use Illuminate\Database\Seeder;
+use App\Models\Direction; // Direction — модель направления деятельности (озеленение, уборка парков и т. п.), таблица directions
+use Illuminate\Database\Seeder; // Seeder — базовый класс для заполнения базы данными
 
+/** Справочник направлений деятельности. */
 class DirectionSeeder extends Seeder
 {
+    /** Создаёт направления. */
     public function run(): void
     {
         $directions = [
