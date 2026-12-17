@@ -1,3 +1,4 @@
+{{-- Пункты меню; текущий раздел выделяется. --}}
 <ul class="nav-list">
     @foreach ($navItems as $item)
         <li>

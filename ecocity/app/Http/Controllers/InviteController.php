@@ -2,16 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Invite;
-use App\Models\Team;
-use App\Services\InviteService;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
+use App\Models\Invite; // Invite — модель ссылки-приглашения в команду, таблица invites
+use App\Models\Team; // Team — модель команды волонтёров, таблица teams
+use App\Services\InviteService; // InviteService — приглашения в команду
+use Illuminate\Http\RedirectResponse; // RedirectResponse — ответ-перенаправление на другую страницу
+use Illuminate\Http\Request; // Request — входящий HTTP-запрос (параметры, пользователь, сессия)
+use Illuminate\Support\Facades\Gate; // Gate — проверка прав доступа (политики)
+use Illuminate\View\View; // View — ответ в виде Blade-шаблона
 
+/** Ссылки-приглашения в команду: создание, отзыв, просмотр и принятие. */
 class InviteController extends Controller
 {
+    /** Создаёт ссылку-приглашение (капитан); ссылка показывается один раз. */
     public function store(Request $request, Team $team, InviteService $service): RedirectResponse
     {
         Gate::authorize('manage', $team);
@@ -24,6 +26,7 @@ class InviteController extends Controller
             ->with('invite_url', route('invites.show', $result['token']));
     }
 
+    /** Отзывает приглашение. */
     public function destroy(Request $request, Invite $invite, InviteService $service): RedirectResponse
     {
         Gate::authorize('revoke', $invite);
@@ -33,6 +36,7 @@ class InviteController extends Controller
         return redirect()->route('teams.show', $invite->team_id)->with('success', __('messages.invite_revoked'));
     }
 
+    /** Страница приглашения; гость сначала входит или регистрируется и возвращается сюда. */
     public function show(Request $request, string $token, InviteService $service): View
     {
         $user = $request->user();
@@ -53,6 +57,7 @@ class InviteController extends Controller
         return view('invites.show', ['team' => $team, 'token' => $token, 'membership' => $user?->membership]);
     }
 
+    /** Принимает приглашение и добавляет пользователя в команду. */
     public function accept(Request $request, string $token, InviteService $service): RedirectResponse
     {
         Gate::authorize('accept', Invite::class);

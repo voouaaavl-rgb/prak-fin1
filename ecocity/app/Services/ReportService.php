@@ -2,13 +2,13 @@
 
 namespace App\Services;
 
-use App\Enums\EventStatus;
-use App\Enums\RegistrationStatus;
-use App\Models\Direction;
-use App\Models\Event;
-use Carbon\CarbonImmutable;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
+use App\Enums\EventStatus; // EventStatus — статусы мероприятия: черновик, регистрация открыта/закрыта, завершено, отменено
+use App\Enums\RegistrationStatus; // RegistrationStatus — статусы регистрации команды на мероприятие: подтверждена, в листе ожидания, отменена…
+use App\Models\Direction; // Direction — модель направления деятельности (озеленение, уборка парков и т. п.), таблица directions
+use App\Models\Event; // Event — модель мероприятия, таблица events
+use Carbon\CarbonImmutable; // CarbonImmutable — неизменяемая дата/время
+use Illuminate\Support\Collection; // Collection — коллекция (удобный массив с методами map, filter и т. д.)
+use Illuminate\Support\Facades\DB; // DB — фасад для транзакций и SQL-запросов к базе данных
 
 /**
  * Отчёты (раздел 10). Все показатели считаются агрегирующими

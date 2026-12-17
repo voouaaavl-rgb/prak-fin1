@@ -1,0 +1,9 @@
+#!/usr/bin/env php
+<?php
+
+// Корневой artisan: позволяет запускать команды Laravel прямо из корня репозитория
+// (php artisan serve, php artisan migrate --seed и т. д.). Проект лежит в ecocity/,
+// поэтому переходим в этот каталог и передаём управление настоящему artisan.
+chdir(__DIR__ . '/ecocity');
+
+require __DIR__ . '/ecocity/artisan';

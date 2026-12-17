@@ -1,13 +1,14 @@
 <?php
 
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Migrations\Migration; // Migration — базовый класс миграции
+use Illuminate\Database\Schema\Blueprint; // Blueprint — описание столбцов и индексов таблицы
+use Illuminate\Support\Facades\Schema; // Schema — фасад для создания и изменения таблиц
 
+/** Миграция: очередь задач, пакеты задач и неудавшиеся задачи (QUEUE_CONNECTION=database) */
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Создание таблиц.
      */
     public function up(): void
     {
@@ -46,7 +47,7 @@ return new class extends Migration
     }
 
     /**
-     * Reverse the migrations.
+     * Откат миграции: удаление таблиц.
      */
     public function down(): void
     {

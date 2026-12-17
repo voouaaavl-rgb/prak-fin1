@@ -2,18 +2,20 @@
 
 namespace Database\Seeders;
 
-use App\Enums\ParticipationFormat;
-use App\Enums\VolunteerApplicationStatus;
-use App\Models\Direction;
-use App\Models\User;
-use App\Models\VolunteerApplication;
-use Database\Seeders\Concerns\RelativeDates;
-use Illuminate\Database\Seeder;
+use App\Enums\ParticipationFormat; // ParticipationFormat — формат участия в заявке волонтёра: индивидуально или в составе команды
+use App\Enums\VolunteerApplicationStatus; // VolunteerApplicationStatus — статусы заявки волонтёра с сайта: на рассмотрении, одобрена, отклонена
+use App\Models\Direction; // Direction — модель направления деятельности (озеленение, уборка парков и т. п.), таблица directions
+use App\Models\User; // User — модель пользователя, таблица users
+use App\Models\VolunteerApplication; // VolunteerApplication — модель заявки волонтёра с сайта, таблица volunteer_applications
+use Database\Seeders\Concerns\RelativeDates; // RelativeDates — даты демонстрационных данных относительно момента запуска сидера (D)
+use Illuminate\Database\Seeder; // Seeder — базовый класс для заполнения базы данными
 
+/** Демонстрационные заявки волонтёров в разных статусах. */
 class VolunteerApplicationSeeder extends Seeder
 {
-    use RelativeDates;
+    use RelativeDates; // трейты: RelativeDates — относительные даты
 
+    /** Создаёт заявки. */
     public function run(): void
     {
         $dir = fn (string $slug) => Direction::where('slug', $slug)->value('id');
@@ -47,6 +49,7 @@ class VolunteerApplicationSeeder extends Seeder
         $rejected->save();
     }
 
+    /** Создаёт одну заявку. */
     private function make(string $name, string $email, string $phone, ParticipationFormat $format, ?string $team,
         int $directionId, array $slots, ?string $comment, int $daysAgo): VolunteerApplication
     {

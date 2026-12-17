@@ -2,38 +2,43 @@
 
 namespace Tests\Feature\Events;
 
-use App\Enums\EventStatus;
-use App\Enums\RegistrationStatus;
-use App\Models\Event;
-use App\Models\JoinRequest;
-use App\Models\Registration;
-use App\Models\Team;
-use App\Models\TeamMember;
-use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use PHPUnit\Framework\Attributes\TestDox;
-use Tests\TestCase;
+use App\Enums\EventStatus; // EventStatus — статусы мероприятия: черновик, регистрация открыта/закрыта, завершено, отменено
+use App\Enums\RegistrationStatus; // RegistrationStatus — статусы регистрации команды на мероприятие: подтверждена, в листе ожидания, отменена…
+use App\Models\Event; // Event — модель мероприятия, таблица events
+use App\Models\JoinRequest; // JoinRequest — модель заявки на вступление в команду, таблица join_requests
+use App\Models\Registration; // Registration — модель регистрации команды на мероприятие, таблица registrations
+use App\Models\Team; // Team — модель команды волонтёров, таблица teams
+use App\Models\TeamMember; // TeamMember — модель членства пользователя в команде, таблица team_members
+use App\Models\User; // User — модель пользователя, таблица users
+use Illuminate\Foundation\Testing\RefreshDatabase; // RefreshDatabase — пересоздаёт тестовую базу и откатывает изменения после каждого теста
+use PHPUnit\Framework\Attributes\TestDox; // TestDox — атрибут с понятным описанием теста
+use Tests\TestCase; // TestCase — базовый класс тестов проекта
 
+/** Тесты регистрации. */
 class RegistrationTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase; // трейты: RefreshDatabase — чистая база для каждого теста
 
+    /** Перед каждым тестом: заполнение тестовой базы демонстрационными данными. */
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed();
     }
 
+    /** Пользователь по номеру (user01 … user30). */
     private function user(int $n): User
     {
         return User::where('email', sprintf('user%02d@ecocity.wsk', $n))->firstOrFail();
     }
 
+    /** Команда по названию. */
     private function team(string $name): Team
     {
         return Team::where('name', $name)->firstOrFail();
     }
 
+    /** Регистрация команды на мероприятие. */
     private function registration(int $eventId, string $team): ?Registration
     {
         return Registration::where('event_id', $eventId)->where('team_id', $this->team($team)->id)->latest('id')->first();
@@ -60,6 +65,7 @@ class RegistrationTest extends TestCase
         return $event;
     }
 
+    /** Тест: 7. При недостатке мест регистрация не подтверждается; места считаются по людям */
     #[TestDox('7. При недостатке мест регистрация не подтверждается; места считаются по людям')]
     public function test_not_enough_seats(): void
     {
@@ -79,6 +85,7 @@ class RegistrationTest extends TestCase
         $this->assertSame(10, $event->fresh()->occupiedSeats());
     }
 
+    /** Тест: Лист ожидания — отдельное действие, позиция показывается капитану */
     #[TestDox('Лист ожидания — отдельное действие, позиция показывается капитану')]
     public function test_join_waitlist(): void
     {
@@ -91,6 +98,7 @@ class RegistrationTest extends TestCase
         $this->actingAs($this->user(21))->get('/events/3')->assertSee('Позиция в листе ожидания');
     }
 
+    /** Тест: 8. Регистрация на пересекающиеся по времени мероприятия отклоняется */
     #[TestDox('8. Регистрация на пересекающиеся по времени мероприятия отклоняется')]
     public function test_time_overlap(): void
     {
@@ -101,6 +109,7 @@ class RegistrationTest extends TestCase
         $this->assertNull($this->registration(2, 'Зелёный патруль'));
     }
 
+    /** Тест: 9. Регистрация команды меньше min_team_size отклоняется */
     #[TestDox('9. Регистрация команды меньше min_team_size отклоняется')]
     public function test_team_too_small(): void
     {
@@ -109,6 +118,7 @@ class RegistrationTest extends TestCase
             ->assertSessionHas('error', __('messages.team_too_small', ['min' => 2]));
     }
 
+    /** Тест: 10. После окончания периода регистрация отклоняется при статусе «Регистрация открыта» */
     #[TestDox('10. После окончания периода регистрация отклоняется при статусе «Регистрация открыта»')]
     public function test_registration_after_period_without_scheduler(): void
     {
@@ -122,6 +132,7 @@ class RegistrationTest extends TestCase
         $this->assertNull($this->registration(1, 'Листопад'));
     }
 
+    /** Тест: Регистрация до начала периода отклоняется; повторная регистрация команды отклоняется */
     #[TestDox('Регистрация до начала периода отклоняется; повторная регистрация команды отклоняется')]
     public function test_not_started_and_duplicate(): void
     {
@@ -134,6 +145,7 @@ class RegistrationTest extends TestCase
             ->assertSessionHas('error', __('messages.already_registered', ['team' => 'Зелёный патруль']));
     }
 
+    /** Тест: 11. Отмена регистрации подтверждает подходящие команды из листа ожидания, неподходящие сохраняют позицию */
     #[TestDox('11. Отмена регистрации подтверждает подходящие команды из листа ожидания, неподходящие сохраняют позицию')]
     public function test_cancel_processes_waitlist_fifo(): void
     {
@@ -164,6 +176,7 @@ class RegistrationTest extends TestCase
         $this->assertSame(1, $this->user(14)->notifications()->where('data->event', 'registration.confirmed')->count());
     }
 
+    /** Тест: 11. Команда, которая не помещается, пропускается — подтверждается следующая */
     #[TestDox('11. Команда, которая не помещается, пропускается — подтверждается следующая')]
     public function test_waitlist_skips_team_that_does_not_fit(): void
     {
@@ -188,6 +201,7 @@ class RegistrationTest extends TestCase
         $this->assertSame(RegistrationStatus::Confirmed, $this->registration($event->id, 'Листопад')->status);
     }
 
+    /** Тест: 12. Одобрение заявки, превышающее лимит мероприятия, блокируется, и ничего не изменяется */
     #[TestDox('12. Одобрение заявки, превышающее лимит мероприятия, блокируется, и ничего не изменяется')]
     public function test_roster_growth_over_event_limit_rolls_back(): void
     {
@@ -209,6 +223,7 @@ class RegistrationTest extends TestCase
         $this->assertSame(0, $applicant->notifications()->count());
     }
 
+    /** Тест: Одобрение заявки при открытой регистрации обновляет снимок и занятые места */
     #[TestDox('Одобрение заявки при открытой регистрации обновляет снимок и занятые места')]
     public function test_roster_growth_syncs_snapshot(): void
     {
@@ -225,6 +240,7 @@ class RegistrationTest extends TestCase
         $this->assertSame(8, $this->registration(5, 'Эко-десант')->members()->count());
     }
 
+    /** Тест: 13. Выход участника из команды, зарегистрированной на мероприятие с закрытой регистрацией, блокируется */
     #[TestDox('13. Выход участника из команды, зарегистрированной на мероприятие с закрытой регистрацией, блокируется')]
     public function test_leave_blocked_when_registration_closed(): void
     {
@@ -237,6 +253,7 @@ class RegistrationTest extends TestCase
         $this->assertSame(3, $this->registration(4, 'Листопад')->members()->count());
     }
 
+    /** Тест: Уменьшение состава ниже min_team_size при подтверждённой регистрации блокируется */
     #[TestDox('Уменьшение состава ниже min_team_size при подтверждённой регистрации блокируется')]
     public function test_shrink_below_min_blocked(): void
     {
@@ -250,6 +267,7 @@ class RegistrationTest extends TestCase
         $this->assertTrue($this->user(25)->isMemberOf($gardeners));
     }
 
+    /** Тест: Выход участника при открытой регистрации: снимок обновляется, лист ожидания обрабатывается */
     #[TestDox('Выход участника при открытой регистрации: снимок обновляется, лист ожидания обрабатывается')]
     public function test_member_leaves_and_waitlist_processed(): void
     {
@@ -265,6 +283,7 @@ class RegistrationTest extends TestCase
         $this->assertSame(10, $event->fresh()->occupiedSeats());
     }
 
+    /** Тест: После закрытия регистрации снимок не меняется при изменении состава */
     #[TestDox('После закрытия регистрации снимок не меняется при изменении состава')]
     public function test_snapshot_fixed_after_close(): void
     {
@@ -275,6 +294,7 @@ class RegistrationTest extends TestCase
         $this->assertSame(4, $this->registration(5, 'Зелёный патруль')->members()->count());
     }
 
+    /** Тест: Капитан не может отменить регистрацию при закрытой регистрации; администратор исключает с причиной */
     #[TestDox('Капитан не может отменить регистрацию при закрытой регистрации; администратор исключает с причиной')]
     public function test_cancel_closed_and_admin_exclude(): void
     {
@@ -290,6 +310,7 @@ class RegistrationTest extends TestCase
         $this->assertSame(1, $this->user(23)->notifications()->where('data->event', 'registration.excluded')->count());
     }
 
+    /** Тест: Расформирование команды отменяет её регистрации при открытой регистрации */
     #[TestDox('Расформирование команды отменяет её регистрации при открытой регистрации')]
     public function test_disband_cancels_registrations(): void
     {
@@ -308,6 +329,7 @@ class RegistrationTest extends TestCase
         $this->assertNotNull($solo->fresh()->disbanded_at);
     }
 
+    /** Тест: Страница мероприятия: капитан видит кнопку регистрации, участник — статус команды */
     #[TestDox('Страница мероприятия: капитан видит кнопку регистрации, участник — статус команды')]
     public function test_event_page_participation_block(): void
     {

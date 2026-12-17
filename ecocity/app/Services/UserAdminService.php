@@ -2,18 +2,20 @@
 
 namespace App\Services;
 
-use App\Enums\UserRole;
-use App\Exceptions\BusinessRuleException;
-use App\Models\User;
-use App\Support\Phone;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
+use App\Enums\UserRole; // UserRole — роль пользователя: администратор или обычный пользователь (волонтёр)
+use App\Exceptions\BusinessRuleException; // BusinessRuleException — операция запрещена бизнес-правилами
+use App\Models\User; // User — модель пользователя, таблица users
+use App\Support\Phone; // Phone — нормализация телефонов Казахстана/России к виду +7XXXXXXXXXX
+use Illuminate\Contracts\Pagination\LengthAwarePaginator; // LengthAwarePaginator — постраничный вывод с общим числом записей
+use Illuminate\Database\Eloquent\Builder; // Builder — построитель запросов Eloquent
+use Illuminate\Support\Facades\DB; // DB — фасад для транзакций и SQL-запросов к базе данных
 
+/** Поиск, экспорт, блокировка и разблокировка пользователей. */
 class UserAdminService
 {
     public const PER_PAGE = 15;
 
+    /** Зависимости внедряются контейнером Laravel автоматически. */
     public function __construct(
         private TeamMembershipService $membership,
         private AuditLogger $audit,
@@ -99,6 +101,7 @@ class UserAdminService
         });
     }
 
+    /** Снимает блокировку и уведомляет пользователя. */
     public function unblock(User $user, User $admin): void
     {
         DB::transaction(function () use ($user, $admin) {

@@ -7,3 +7,4 @@
     </url>
 @endforeach
 </urlset>
+{{-- Карта сайта sitemap.xml для поисковых систем. --}}

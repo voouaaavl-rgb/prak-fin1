@@ -2,20 +2,22 @@
 
 namespace Database\Seeders;
 
-use App\Enums\JoinRequestStatus;
-use App\Enums\MembershipEndReason;
-use App\Models\Invite;
-use App\Models\JoinRequest;
-use App\Models\Team;
-use App\Models\TeamMember;
-use App\Models\User;
-use Database\Seeders\Concerns\RelativeDates;
-use Illuminate\Database\Seeder;
+use App\Enums\JoinRequestStatus; // JoinRequestStatus — статусы заявки на вступление в команду: на рассмотрении, одобрена, отклонена, отозвана…
+use App\Enums\MembershipEndReason; // MembershipEndReason — причина выхода участника из команды (сам вышел, исключён, заблокирован, команда расформирована)
+use App\Models\Invite; // Invite — модель ссылки-приглашения в команду, таблица invites
+use App\Models\JoinRequest; // JoinRequest — модель заявки на вступление в команду, таблица join_requests
+use App\Models\Team; // Team — модель команды волонтёров, таблица teams
+use App\Models\TeamMember; // TeamMember — модель членства пользователя в команде, таблица team_members
+use App\Models\User; // User — модель пользователя, таблица users
+use Database\Seeders\Concerns\RelativeDates; // RelativeDates — даты демонстрационных данных относительно момента запуска сидера (D)
+use Illuminate\Database\Seeder; // Seeder — базовый класс для заполнения базы данными
 
+/** Демонстрационные команды, участники, заявки и приглашения. */
 class TeamSeeder extends Seeder
 {
-    use RelativeDates;
+    use RelativeDates; // трейты: RelativeDates — относительные даты
 
+    /** Создаёт команды и связи. */
     public function run(): void
     {
         $u = fn (int $n) => User::where('email', sprintf('user%02d@ecocity.wsk', $n))->firstOrFail();
@@ -98,6 +100,7 @@ class TeamSeeder extends Seeder
         $expired->save();
     }
 
+    /** Создаёт команду. */
     private function team(string $name, string $description, int $daysAgo): Team
     {
         $team = new Team(['name' => $name, 'description' => $description]);
@@ -107,6 +110,7 @@ class TeamSeeder extends Seeder
         return $team;
     }
 
+    /** Добавляет участника в команду. */
     private function member(Team $team, User $user, bool $captain, int $joinedDaysAgo): TeamMember
     {
         return TeamMember::create([
@@ -117,6 +121,7 @@ class TeamSeeder extends Seeder
         ]);
     }
 
+    /** Создаёт заявку на вступление. */
     private function request(Team $team, User $user, JoinRequestStatus $status, int $daysAgo): JoinRequest
     {
         $request = new JoinRequest(['team_id' => $team->id, 'user_id' => $user->id]);

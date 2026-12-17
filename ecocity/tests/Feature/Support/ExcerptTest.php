@@ -2,12 +2,14 @@
 
 namespace Tests\Feature\Support;
 
-use App\Support\Fmt;
-use PHPUnit\Framework\Attributes\TestDox;
-use Tests\TestCase;
+use App\Support\Fmt; // Fmt — форматирование для шаблонов: даты в Asia/Almaty, телефоны, обрезка текста
+use PHPUnit\Framework\Attributes\TestDox; // TestDox — атрибут с понятным описанием теста
+use Tests\TestCase; // TestCase — базовый класс тестов проекта
 
+/** Тесты обрезки текста. */
 class ExcerptTest extends TestCase
 {
+    /** Тест: Описание обрезается по границе слова без порчи кириллицы */
     #[TestDox('Описание обрезается по границе слова без порчи кириллицы')]
     public function test_excerpt_keeps_valid_utf8(): void
     {
@@ -20,6 +22,7 @@ class ExcerptTest extends TestCase
         $this->assertLessThanOrEqual(30, mb_strlen($excerpt));
     }
 
+    /** Тест: Meta description: без HTML-тегов и не длиннее 160 символов */
     #[TestDox('Meta description: без HTML-тегов и не длиннее 160 символов')]
     public function test_meta_description_rules(): void
     {

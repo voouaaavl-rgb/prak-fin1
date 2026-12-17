@@ -2,16 +2,17 @@
 
 namespace App\View\Composers;
 
-use App\Enums\VolunteerApplicationStatus;
-use App\Models\VolunteerApplication;
-use Illuminate\Support\Facades\Route;
-use Illuminate\View\View;
+use App\Enums\VolunteerApplicationStatus; // VolunteerApplicationStatus — статусы заявки волонтёра с сайта: на рассмотрении, одобрена, отклонена
+use App\Models\VolunteerApplication; // VolunteerApplication — модель заявки волонтёра с сайта, таблица volunteer_applications
+use Illuminate\Support\Facades\Route; // Route — фасад для объявления маршрутов
+use Illuminate\View\View; // View — ответ в виде Blade-шаблона
 
 /**
  * Навигация шапки в зависимости от роли и выделение текущего раздела.
  */
 class NavigationComposer
 {
+    /** Передаёт в меню данные: число непрочитанных уведомлений, заявок и команду пользователя. */
     public function compose(View $view): void
     {
         $user = auth()->user();

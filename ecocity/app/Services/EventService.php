@@ -2,21 +2,22 @@
 
 namespace App\Services;
 
-use App\Enums\EventStatus;
-use App\Enums\RegistrationStatus;
-use App\Exceptions\BusinessRuleException;
-use App\Exceptions\StaleModelException;
-use App\Models\Event;
-use App\Models\EventStatusHistory;
-use App\Models\User;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\DB;
+use App\Enums\EventStatus; // EventStatus — статусы мероприятия: черновик, регистрация открыта/закрыта, завершено, отменено
+use App\Enums\RegistrationStatus; // RegistrationStatus — статусы регистрации команды на мероприятие: подтверждена, в листе ожидания, отменена…
+use App\Exceptions\BusinessRuleException; // BusinessRuleException — операция запрещена бизнес-правилами
+use App\Exceptions\StaleModelException; // StaleModelException — оптимистическая блокировка: запись изменена после открытия формы
+use App\Models\Event; // Event — модель мероприятия, таблица events
+use App\Models\EventStatusHistory; // EventStatusHistory — модель записи истории статусов мероприятия, таблица event_status_histories
+use App\Models\User; // User — модель пользователя, таблица users
+use Illuminate\Http\UploadedFile; // UploadedFile — загруженный файл
+use Illuminate\Support\Facades\DB; // DB — фасад для транзакций и SQL-запросов к базе данных
 
 /**
  * Создание, редактирование и удаление мероприятий.
  */
 class EventService
 {
+    /** Зависимости внедряются контейнером Laravel автоматически. */
     public function __construct(
         private EventImageService $images,
         private WaitlistService $waitlist,
@@ -155,6 +156,7 @@ class EventService
             route('events.show', $event, absolute: false));
     }
 
+    /** Поля мероприятия, которые записываются в журнал аудита. */
     private function auditValues(Event $event): array
     {
         return $event->only(['title', 'direction_id', 'starts_at', 'ends_at', 'address', 'max_participants', 'registration_starts_at', 'registration_ends_at', 'status', 'image']);

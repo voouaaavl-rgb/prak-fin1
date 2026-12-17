@@ -2,17 +2,20 @@
 
 namespace App\Http\Requests;
 
-use Carbon\CarbonImmutable;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Foundation\Http\FormRequest;
+use Carbon\CarbonImmutable; // CarbonImmutable — неизменяемая дата/время
+use Illuminate\Contracts\Validation\Validator; // Validator — интерфейс валидатора
+use Illuminate\Foundation\Http\FormRequest; // FormRequest — базовый класс запроса с валидацией формы
 
+/** Проверка периода отчёта (по умолчанию ±90 дней от сегодня). */
 class ReportPeriodRequest extends FormRequest
 {
+    /** Кто может отправить эту форму (права проверяются ещё и в политиках). */
     public function authorize(): bool
     {
         return $this->user()->can('admin');
     }
 
+    /** Правила валидации полей. */
     public function rules(): array
     {
         return [
@@ -21,6 +24,7 @@ class ReportPeriodRequest extends FormRequest
         ];
     }
 
+    /** При неверных параметрах фильтра не показываем ошибку, а сбрасываем фильтр. */
     protected function failedValidation(Validator $validator): void {}
 
     /**

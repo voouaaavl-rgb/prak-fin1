@@ -2,10 +2,11 @@
 
 namespace App\Services;
 
-use App\Enums\RegistrationStatus;
-use App\Models\Team;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use App\Enums\RegistrationStatus; // RegistrationStatus — статусы регистрации команды на мероприятие: подтверждена, в листе ожидания, отменена…
+use App\Models\Team; // Team — модель команды волонтёров, таблица teams
+use Illuminate\Contracts\Pagination\LengthAwarePaginator; // LengthAwarePaginator — постраничный вывод с общим числом записей
 
+/** Выборка команд для списка: поиск, фильтры, количество участников. */
 class TeamQueryService
 {
     public const PER_PAGE = 12;

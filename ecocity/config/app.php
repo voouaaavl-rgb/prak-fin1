@@ -4,12 +4,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Application Name
+    | Название приложения
     |--------------------------------------------------------------------------
     |
-    | This value is the name of your application, which will be used when the
-    | framework needs to place the application's name in a notification or
-    | other UI elements where an application name needs to be displayed.
+    | Название используется в уведомлениях, письмах и заголовках страниц.
+    | Задаётся переменной APP_NAME в файле .env.
     |
     */
 
@@ -17,12 +16,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Application Environment
+    | Окружение приложения
     |--------------------------------------------------------------------------
     |
-    | This value determines the "environment" your application is currently
-    | running in. This may determine how you prefer to configure various
-    | services the application utilizes. Set this in your ".env" file.
+    | Где запущено приложение: local (разработка), testing (тесты) или production.
+    | Задаётся переменной APP_ENV.
     |
     */
 
@@ -30,12 +28,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Application Debug Mode
+    | Режим отладки
     |--------------------------------------------------------------------------
     |
-    | When your application is in debug mode, detailed error messages with
-    | stack traces will be shown on every error that occurs within your
-    | application. If disabled, a simple generic error page is shown.
+    | При включённой отладке на странице ошибки показывается подробная трассировка.
+    | На рабочем сервере APP_DEBUG должен быть false, иначе можно раскрыть внутренние данные.
     |
     */
 
@@ -43,12 +40,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Application URL
+    | Адрес приложения
     |--------------------------------------------------------------------------
     |
-    | This URL is used by the console to properly generate URLs when using
-    | the Artisan command line tool. You should set this to the root of
-    | the application so that it's available within Artisan commands.
+    | Адрес сайта для генерации ссылок из консоли (artisan, письма из очереди).
+    | Задаётся переменной APP_URL.
     |
     */
 
@@ -56,12 +52,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Application Timezone
+    | Часовой пояс приложения
     |--------------------------------------------------------------------------
     |
-    | Here you may specify the default timezone for your application, which
-    | will be used by the PHP date and date-time functions. The timezone
-    | is set to "UTC" by default as it is suitable for most use cases.
+    | Часовой пояс PHP-функций даты. В проекте всё хранится в UTC,
+    | а для показа пользователю используется Asia/Almaty (см. config/ecocity.php).
     |
     */
 
@@ -69,12 +64,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Application Locale Configuration
+    | Язык приложения
     |--------------------------------------------------------------------------
     |
-    | The application locale determines the default locale that will be used
-    | by Laravel's translation / localization methods. This option can be
-    | set to any locale for which you plan to have translation strings.
+    | Язык по умолчанию для переводов и сообщений валидации (ru),
+    | запасной язык и язык для генерации фейковых данных.
     |
     */
 
@@ -86,12 +80,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Encryption Key
+    | Ключ шифрования
     |--------------------------------------------------------------------------
     |
-    | This key is utilized by Laravel's encryption services and should be set
-    | to a random, 32 character string to ensure that all encrypted values
-    | are secure. You should do this prior to deploying the application.
+    | Ключ для шифрования cookie и сессий, 32 символа.
+    | Создаётся командой php artisan key:generate и хранится только в .env.
     |
     */
 
@@ -107,14 +100,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Maintenance Mode Driver
+    | Режим обслуживания
     |--------------------------------------------------------------------------
     |
-    | These configuration options determine the driver used to determine and
-    | manage Laravel's "maintenance mode" status. The "cache" driver will
-    | allow maintenance mode to be controlled across multiple machines.
-    |
-    | Supported drivers: "file", "cache"
+    | Где хранится признак режима обслуживания (php artisan down).
+    | Поддерживаются драйверы file и cache.
     |
     */
 

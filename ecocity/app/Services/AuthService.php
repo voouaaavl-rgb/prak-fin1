@@ -2,13 +2,13 @@
 
 namespace App\Services;
 
-use App\Models\User;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
+use App\Models\User; // User — модель пользователя, таблица users
+use Illuminate\Support\Facades\Auth; // Auth — вход, выход и текущий пользователь
+use Illuminate\Support\Facades\DB; // DB — фасад для транзакций и SQL-запросов к базе данных
+use Illuminate\Support\Facades\Hash; // Hash — хеширование и проверка паролей (bcrypt)
+use Illuminate\Support\Facades\RateLimiter; // RateLimiter — ограничение частоты действий (попыток входа, заявок)
+use Illuminate\Support\Str; // Str — помощник для строк (случайные строки, slug, обрезка текста)
+use Illuminate\Validation\ValidationException; // ValidationException — ошибка валидации с сообщениями для полей
 
 /**
  * Регистрация, вход с ограничением попыток, выход и смена пароля.
@@ -18,6 +18,7 @@ class AuthService
 {
     private const LOCK_SECONDS = 60;
 
+    /** Зависимости внедряются контейнером Laravel автоматически. */
     public function __construct(private AuditLogger $audit) {}
 
     /** @param array{name: string, email: string, phone: string, password: string} $data */
@@ -85,6 +86,7 @@ class AuthService
         return $user;
     }
 
+    /** Выход: завершает сессию и обновляет CSRF-токен. */
     public function logout(): void
     {
         $user = Auth::user();

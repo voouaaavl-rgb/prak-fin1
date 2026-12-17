@@ -1,3 +1,4 @@
+{{-- Форма исключения команды с мероприятия с обязательной причиной. --}}
 <td>
     @if ($registration->isActive() && ! $event->status->isFinal())
         <details class="row-action">

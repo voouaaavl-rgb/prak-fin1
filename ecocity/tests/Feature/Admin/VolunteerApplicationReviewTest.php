@@ -2,39 +2,44 @@
 
 namespace Tests\Feature\Admin;
 
-use App\Enums\JoinRequestStatus;
-use App\Enums\VolunteerApplicationStatus;
-use App\Mail\ApplicationRejectedMail;
-use App\Mail\TemporaryPasswordMail;
-use App\Models\AuditLog;
-use App\Models\JoinRequest;
-use App\Models\User;
-use App\Models\VolunteerApplication;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Mail;
-use PHPUnit\Framework\Attributes\TestDox;
-use Tests\TestCase;
+use App\Enums\JoinRequestStatus; // JoinRequestStatus — статусы заявки на вступление в команду: на рассмотрении, одобрена, отклонена, отозвана…
+use App\Enums\VolunteerApplicationStatus; // VolunteerApplicationStatus — статусы заявки волонтёра с сайта: на рассмотрении, одобрена, отклонена
+use App\Mail\ApplicationRejectedMail; // ApplicationRejectedMail — письмо заявителю об отклонении заявки волонтёра
+use App\Mail\TemporaryPasswordMail; // TemporaryPasswordMail — временный пароль после одобрения заявки волонтёра
+use App\Models\AuditLog; // AuditLog — запись журнала аудита
+use App\Models\JoinRequest; // JoinRequest — модель заявки на вступление в команду, таблица join_requests
+use App\Models\User; // User — модель пользователя, таблица users
+use App\Models\VolunteerApplication; // VolunteerApplication — модель заявки волонтёра с сайта, таблица volunteer_applications
+use Illuminate\Foundation\Testing\RefreshDatabase; // RefreshDatabase — пересоздаёт тестовую базу и откатывает изменения после каждого теста
+use Illuminate\Support\Facades\Mail; // Mail — отправка писем
+use PHPUnit\Framework\Attributes\TestDox; // TestDox — атрибут с понятным описанием теста
+use Tests\TestCase; // TestCase — базовый класс тестов проекта
 
+/** Тесты рассмотрения заявок волонтёров. */
 class VolunteerApplicationReviewTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase; // трейты: RefreshDatabase — чистая база для каждого теста
 
+    /** Перед каждым тестом: заполнение тестовой базы демонстрационными данными. */
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed();
     }
 
+    /** Демонстрационный администратор. */
     private function admin(): User
     {
         return User::where('email', 'admin@ecocity.wsk')->firstOrFail();
     }
 
+    /** Заявка на рассмотрении. */
     private function pending(string $name): VolunteerApplication
     {
         return VolunteerApplication::where('full_name', $name)->firstOrFail();
     }
 
+    /** Тест: 17. Одобрение создаёт пользователя, отправляет письмо и создаёт заявку в существующую команду */
     #[TestDox('17. Одобрение создаёт пользователя, отправляет письмо и создаёт заявку в существующую команду')]
     public function test_approve_creates_user_mail_and_join_request(): void
     {
@@ -71,6 +76,7 @@ class VolunteerApplicationReviewTest extends TestCase
         $this->assertFalse(VolunteerApplication::where('comment', 'like', '%'.$sentPassword.'%')->exists());
     }
 
+    /** Тест: Команда не найдена — администратор видит предупреждение */
     #[TestDox('Команда не найдена — администратор видит предупреждение')]
     public function test_approve_with_unknown_team_shows_warning(): void
     {
@@ -84,6 +90,7 @@ class VolunteerApplicationReviewTest extends TestCase
         $this->assertSame(0, JoinRequest::whereHas('user', fn ($q) => $q->where('email', 'alina.tsoy@example.com'))->count());
     }
 
+    /** Тест: Пользователь с таким email уже есть — одобрение отклоняется, заявка остаётся на рассмотрении */
     #[TestDox('Пользователь с таким email уже есть — одобрение отклоняется, заявка остаётся на рассмотрении')]
     public function test_approve_fails_when_email_taken(): void
     {
@@ -100,6 +107,7 @@ class VolunteerApplicationReviewTest extends TestCase
         Mail::assertNothingSent();
     }
 
+    /** Тест: Рассмотренную заявку нельзя рассмотреть повторно */
     #[TestDox('Рассмотренную заявку нельзя рассмотреть повторно')]
     public function test_cannot_review_twice(): void
     {
@@ -113,6 +121,7 @@ class VolunteerApplicationReviewTest extends TestCase
         $this->assertSame(VolunteerApplicationStatus::Approved, $application->fresh()->status);
     }
 
+    /** Тест: Отклонение требует причину от 10 символов и отправляет письмо */
     #[TestDox('Отклонение требует причину от 10 символов и отправляет письмо')]
     public function test_reject(): void
     {
@@ -131,6 +140,7 @@ class VolunteerApplicationReviewTest extends TestCase
         Mail::assertSent(ApplicationRejectedMail::class, fn ($mail) => $mail->hasTo('maria.ivanova@example.com'));
     }
 
+    /** Тест: Обычный пользователь получает 403 на /applications */
     #[TestDox('Обычный пользователь получает 403 на /applications')]
     public function test_user_gets_403(): void
     {
@@ -138,6 +148,7 @@ class VolunteerApplicationReviewTest extends TestCase
             ->get('/applications')->assertForbidden();
     }
 
+    /** Тест: Список по умолчанию — заявки на рассмотрении, старые первыми */
     #[TestDox('Список по умолчанию — заявки на рассмотрении, старые первыми')]
     public function test_index_defaults_to_pending_oldest_first(): void
     {

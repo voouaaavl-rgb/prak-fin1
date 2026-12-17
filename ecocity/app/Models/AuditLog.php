@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use LogicException;
+use Illuminate\Database\Eloquent\Model; // Model — базовый класс моделей Eloquent (ORM)
+use Illuminate\Database\Eloquent\Relations\BelongsTo; // BelongsTo — связь «принадлежит» (внешний ключ в этой таблице)
+use LogicException; // LogicException — исключение для ошибок логики программы
 
 /**
  * Запись журнала аудита. Только создание: изменение и удаление запрещены.
@@ -73,16 +73,19 @@ class AuditLog extends Model
         'volunteerapplication' => 'Заявка волонтёра',
     ];
 
+    /** Русское название действия для журнала. */
     public function actionLabel(): string
     {
         return self::ACTIONS[$this->action] ?? $this->action;
     }
 
+    /** Русское название типа объекта. */
     public function typeLabel(): string
     {
         return self::TYPES[$this->subject_type] ?? (string) $this->subject_type;
     }
 
+    /** Приведение типов столбцов (даты, enum, JSON, булевы значения). */
     protected function casts(): array
     {
         return [
@@ -92,12 +95,14 @@ class AuditLog extends Model
         ];
     }
 
+    /** Запрещает изменять и удалять записи журнала — журнал неизменяем. */
     protected static function booted(): void
     {
         static::updating(fn () => throw new LogicException('Записи журнала аудита нельзя изменять.'));
         static::deleting(fn () => throw new LogicException('Записи журнала аудита нельзя удалять.'));
     }
 
+    /** Пользователь, выполнивший действие (null — система). */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

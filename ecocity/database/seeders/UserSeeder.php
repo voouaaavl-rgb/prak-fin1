@@ -2,15 +2,16 @@
 
 namespace Database\Seeders;
 
-use App\Enums\UserRole;
-use App\Models\User;
-use Database\Seeders\Concerns\RelativeDates;
-use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
+use App\Enums\UserRole; // UserRole — роль пользователя: администратор или обычный пользователь (волонтёр)
+use App\Models\User; // User — модель пользователя, таблица users
+use Database\Seeders\Concerns\RelativeDates; // RelativeDates — даты демонстрационных данных относительно момента запуска сидера (D)
+use Illuminate\Database\Seeder; // Seeder — базовый класс для заполнения базы данными
+use Illuminate\Support\Facades\Hash; // Hash — хеширование и проверка паролей (bcrypt)
 
+/** Демонстрационные пользователи: 2 администратора и 30 пользователей. */
 class UserSeeder extends Seeder
 {
-    use RelativeDates;
+    use RelativeDates; // трейты: RelativeDates — относительные даты
 
     /** Реалистичные имена пользователей user01–user30 */
     private const NAMES = [
@@ -22,6 +23,7 @@ class UserSeeder extends Seeder
         'Ринат Шарипов', 'Әсем Төлеуова', 'Дмитрий Соколов', 'Арайлым Есенова', 'Кайрат Мамыров',
     ];
 
+    /** Создаёт пользователей. */
     public function run(): void
     {
         $this->admin('admin@ecocity.wsk', 'adminpass', 'Администратор EcoCity', '+77010000001');
@@ -50,6 +52,7 @@ class UserSeeder extends Seeder
         }
     }
 
+    /** Создаёт администратора. */
     private function admin(string $email, string $password, string $name, string $phone): void
     {
         $admin = new User(['name' => $name, 'email' => $email, 'phone' => $phone, 'password' => $password]);

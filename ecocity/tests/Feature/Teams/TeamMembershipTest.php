@@ -2,36 +2,41 @@
 
 namespace Tests\Feature\Teams;
 
-use App\Enums\JoinRequestStatus;
-use App\Enums\MembershipEndReason;
-use App\Models\JoinRequest;
-use App\Models\Team;
-use App\Models\TeamMember;
-use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use PHPUnit\Framework\Attributes\TestDox;
-use Tests\TestCase;
+use App\Enums\JoinRequestStatus; // JoinRequestStatus — статусы заявки на вступление в команду: на рассмотрении, одобрена, отклонена, отозвана…
+use App\Enums\MembershipEndReason; // MembershipEndReason — причина выхода участника из команды (сам вышел, исключён, заблокирован, команда расформирована)
+use App\Models\JoinRequest; // JoinRequest — модель заявки на вступление в команду, таблица join_requests
+use App\Models\Team; // Team — модель команды волонтёров, таблица teams
+use App\Models\TeamMember; // TeamMember — модель членства пользователя в команде, таблица team_members
+use App\Models\User; // User — модель пользователя, таблица users
+use Illuminate\Foundation\Testing\RefreshDatabase; // RefreshDatabase — пересоздаёт тестовую базу и откатывает изменения после каждого теста
+use PHPUnit\Framework\Attributes\TestDox; // TestDox — атрибут с понятным описанием теста
+use Tests\TestCase; // TestCase — базовый класс тестов проекта
 
+/** Тесты состава команды и заявок. */
 class TeamMembershipTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase; // трейты: RefreshDatabase — чистая база для каждого теста
 
+    /** Перед каждым тестом: заполнение тестовой базы демонстрационными данными. */
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed();
     }
 
+    /** Пользователь по номеру (user01 … user30). */
     private function user(int $n): User
     {
         return User::where('email', sprintf('user%02d@ecocity.wsk', $n))->firstOrFail();
     }
 
+    /** Команда по названию. */
     private function team(string $name): Team
     {
         return Team::where('name', $name)->firstOrFail();
     }
 
+    /** Тест: 14. Капитан не может покинуть команду с другими участниками */
     #[TestDox('14. Капитан не может покинуть команду с другими участниками')]
     public function test_captain_cannot_leave_team_with_members(): void
     {
@@ -47,6 +52,7 @@ class TeamMembershipTest extends TestCase
         $this->assertSame(3, $team->members()->count());
     }
 
+    /** Тест: 14. Единственный участник при выходе расформировывает команду */
     #[TestDox('14. Единственный участник при выходе расформировывает команду')]
     public function test_sole_member_leaving_disbands_team(): void
     {
@@ -68,6 +74,7 @@ class TeamMembershipTest extends TestCase
         $this->actingAs($applicant)->post(route('teams.store'), ['name' => 'одиночка'])->assertSessionHasNoErrors();
     }
 
+    /** Тест: 16. Вступление в команду аннулирует остальные заявки пользователя */
     #[TestDox('16. Вступление в команду аннулирует остальные заявки пользователя')]
     public function test_joining_annuls_other_requests(): void
     {
@@ -85,6 +92,7 @@ class TeamMembershipTest extends TestCase
         $this->assertSame(1, $user->notifications()->where('data->event', 'join_request.annulled')->count());
     }
 
+    /** Тест: Нельзя состоять в двух командах: одобрение заявки состоящего в команде отклоняется */
     #[TestDox('Нельзя состоять в двух командах: одобрение заявки состоящего в команде отклоняется')]
     public function test_cannot_approve_member_of_other_team(): void
     {
@@ -98,6 +106,7 @@ class TeamMembershipTest extends TestCase
         $this->assertSame(JoinRequestStatus::Pending, $request->fresh()->status);
     }
 
+    /** Тест: Повторная заявка после отклонения доступна через 24 часа */
     #[TestDox('Повторная заявка после отклонения доступна через 24 часа')]
     public function test_reapply_cooldown(): void
     {
@@ -112,6 +121,7 @@ class TeamMembershipTest extends TestCase
         $this->actingAs($this->user(29))->post(route('join-requests.store', $team))->assertSessionHas('success');
     }
 
+    /** Тест: Повторная заявка в ту же команду, пока первая на рассмотрении, отклоняется */
     #[TestDox('Повторная заявка в ту же команду, пока первая на рассмотрении, отклоняется')]
     public function test_duplicate_pending_request(): void
     {
@@ -122,6 +132,7 @@ class TeamMembershipTest extends TestCase
             ->assertSessionHas('error', 'Ваша заявка в команду «Листопад» уже на рассмотрении.');
     }
 
+    /** Тест: Капитан исключает участника, история членства сохраняется */
     #[TestDox('Капитан исключает участника, история членства сохраняется')]
     public function test_captain_kicks_member(): void
     {
@@ -139,6 +150,7 @@ class TeamMembershipTest extends TestCase
         $this->assertSame(1, $this->user(20)->notifications()->where('data->event', 'team.member_kicked')->count());
     }
 
+    /** Тест: Обычный участник не может исключать и видеть блок управления */
     #[TestDox('Обычный участник не может исключать и видеть блок управления')]
     public function test_member_cannot_manage(): void
     {
@@ -150,6 +162,7 @@ class TeamMembershipTest extends TestCase
         $this->actingAs($this->user(22))->get(route('teams.show', $team))->assertOk()->assertDontSee('Заявки на вступление');
     }
 
+    /** Тест: Передача капитанства требует пароль */
     #[TestDox('Передача капитанства требует пароль')]
     public function test_transfer_captaincy(): void
     {
@@ -168,6 +181,7 @@ class TeamMembershipTest extends TestCase
         $this->assertFalse($this->user(21)->isCaptainOf($team));
     }
 
+    /** Тест: Название команды уникально без учёта регистра и пробелов */
     #[TestDox('Название команды уникально без учёта регистра и пробелов')]
     public function test_team_name_unique(): void
     {
@@ -183,6 +197,7 @@ class TeamMembershipTest extends TestCase
         $this->assertSame(0, JoinRequest::where('user_id', $this->user(28)->id)->where('status', 'pending')->count());
     }
 
+    /** Тест: В команде не больше max_team_size участников */
     #[TestDox('В команде не больше max_team_size участников')]
     public function test_team_size_limit(): void
     {
@@ -194,6 +209,7 @@ class TeamMembershipTest extends TestCase
             ->assertSessionHas('error', __('messages.team_full', ['team' => 'Листопад', 'max' => 3]));
     }
 
+    /** Тест: Администратор не может создать команду или вступить в неё */
     #[TestDox('Администратор не может создать команду или вступить в неё')]
     public function test_admin_cannot_join(): void
     {
@@ -203,6 +219,7 @@ class TeamMembershipTest extends TestCase
         $this->actingAs($admin)->post(route('join-requests.store', $this->team('Листопад')))->assertForbidden();
     }
 
+    /** Тест: Расформированная команда для пользователя — 404, для администратора видна */
     #[TestDox('Расформированная команда для пользователя — 404, для администратора видна')]
     public function test_disbanded_team_visibility(): void
     {

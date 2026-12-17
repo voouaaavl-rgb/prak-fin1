@@ -2,17 +2,17 @@
 
 namespace App\Services;
 
-use App\Enums\EventStatus;
-use App\Enums\RegistrationStatus;
-use App\Exceptions\BusinessRuleException;
-use App\Mail\EventCancelledMail;
-use App\Models\Event;
-use App\Models\EventStatusHistory;
-use App\Models\Registration;
-use App\Models\User;
-use App\Support\Fmt;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
+use App\Enums\EventStatus; // EventStatus — статусы мероприятия: черновик, регистрация открыта/закрыта, завершено, отменено
+use App\Enums\RegistrationStatus; // RegistrationStatus — статусы регистрации команды на мероприятие: подтверждена, в листе ожидания, отменена…
+use App\Exceptions\BusinessRuleException; // BusinessRuleException — операция запрещена бизнес-правилами
+use App\Mail\EventCancelledMail; // EventCancelledMail — письмо об отмене мероприятия — отправляется через очередь (database)
+use App\Models\Event; // Event — модель мероприятия, таблица events
+use App\Models\EventStatusHistory; // EventStatusHistory — модель записи истории статусов мероприятия, таблица event_status_histories
+use App\Models\Registration; // Registration — модель регистрации команды на мероприятие, таблица registrations
+use App\Models\User; // User — модель пользователя, таблица users
+use App\Support\Fmt; // Fmt — форматирование для шаблонов: даты в Asia/Almaty, телефоны, обрезка текста
+use Illuminate\Support\Facades\DB; // DB — фасад для транзакций и SQL-запросов к базе данных
+use Illuminate\Support\Facades\Mail; // Mail — отправка писем
 
 /**
  * Жизненный цикл мероприятия (раздел 7.5). Любой переход проверяется на
@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Mail;
  */
 class EventStatusService
 {
+    /** Зависимости внедряются контейнером Laravel автоматически. */
     public function __construct(
         private WaitlistService $waitlist,
         private Notifier $notifier,

@@ -2,12 +2,12 @@
 
 namespace App\Http\Requests\Events;
 
-use App\Enums\EventStatus;
-use App\Models\Event;
-use App\Support\Fmt;
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\Validator;
+use App\Enums\EventStatus; // EventStatus — статусы мероприятия: черновик, регистрация открыта/закрыта, завершено, отменено
+use App\Models\Event; // Event — модель мероприятия, таблица events
+use App\Support\Fmt; // Fmt — форматирование для шаблонов: даты в Asia/Almaty, телефоны, обрезка текста
+use Illuminate\Foundation\Http\FormRequest; // FormRequest — базовый класс запроса с валидацией формы
+use Illuminate\Validation\Rule; // Rule — построитель правил валидации (unique, in, exists)
+use Illuminate\Validation\Validator; // Validator — объект валидатора (для дополнительных проверок)
 
 /**
  * Создание и редактирование мероприятия (раздел 7.1, 7.6).
@@ -17,11 +17,13 @@ class EventRequest extends FormRequest
 {
     private const DATE_FIELDS = ['starts_at', 'ends_at', 'registration_starts_at', 'registration_ends_at'];
 
+    /** Кто может отправить эту форму (права проверяются ещё и в политиках). */
     public function authorize(): bool
     {
         return $this->user()->can('admin');
     }
 
+    /** Подготовка данных перед проверкой (обрезка пробелов, приведение формата). */
     protected function prepareForValidation(): void
     {
         $this->merge([
@@ -31,6 +33,7 @@ class EventRequest extends FormRequest
         ]);
     }
 
+    /** Правила валидации полей. */
     public function rules(): array
     {
         $min = (int) config('ecocity.min_team_size');
@@ -58,6 +61,7 @@ class EventRequest extends FormRequest
         return $rules;
     }
 
+    /** Русские тексты ошибок валидации. */
     public function messages(): array
     {
         return [
@@ -71,6 +75,7 @@ class EventRequest extends FormRequest
         ];
     }
 
+    /** Русские названия полей для сообщений об ошибках. */
     public function attributes(): array
     {
         return [
@@ -87,6 +92,7 @@ class EventRequest extends FormRequest
         ];
     }
 
+    /** Дополнительные проверки, которые выполняются после основных правил. */
     public function after(): array
     {
         return [function (Validator $validator) {

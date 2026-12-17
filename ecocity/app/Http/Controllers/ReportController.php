@@ -2,17 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\EventStatus;
-use App\Http\Requests\ReportPeriodRequest;
-use App\Models\Event;
-use App\Services\ReportService;
-use App\Support\Fmt;
-use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Enums\EventStatus; // EventStatus — статусы мероприятия: черновик, регистрация открыта/закрыта, завершено, отменено
+use App\Http\Requests\ReportPeriodRequest; // ReportPeriodRequest — проверка периода отчёта (по умолчанию ±90 дней от сегодня)
+use App\Models\Event; // Event — модель мероприятия, таблица events
+use App\Services\ReportService; // ReportService — отчёты
+use App\Support\Fmt; // Fmt — форматирование для шаблонов: даты в Asia/Almaty, телефоны, обрезка текста
+use Illuminate\Support\Facades\Gate; // Gate — проверка прав доступа (политики)
+use Illuminate\View\View; // View — ответ в виде Blade-шаблона
+use Symfony\Component\HttpFoundation\StreamedResponse; // StreamedResponse — ответ, который отдаётся по частям (выгрузка CSV)
 
+/** Отчёты для администратора. */
 class ReportController extends Controller
 {
+    /** Сводный отчёт за период и топ волонтёров. */
     public function index(ReportPeriodRequest $request, ReportService $reports): View
     {
         [$from, $to, $fromInput, $toInput] = $request->period();
@@ -31,6 +33,7 @@ class ReportController extends Controller
         ]);
     }
 
+    /** Отчёт по одному мероприятию: участники и присутствие. */
     public function event(Event $event, ReportService $reports): View
     {
         Gate::authorize('admin');

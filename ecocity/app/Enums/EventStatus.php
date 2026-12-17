@@ -2,6 +2,10 @@
 
 namespace App\Enums;
 
+/**
+ * Статусы мероприятия: черновик, регистрация открыта/закрыта, завершено, отменено.
+ * Значение (value) хранится в столбце events.status.
+ */
 enum EventStatus: string
 {
     case Draft = 'draft';
@@ -10,6 +14,7 @@ enum EventStatus: string
     case Completed = 'completed';
     case Cancelled = 'cancelled';
 
+    /** Русское название статуса для вывода на странице. */
     public function label(): string
     {
         return match ($this) {
@@ -36,6 +41,7 @@ enum EventStatus: string
         };
     }
 
+    /** Разрешён ли переход из текущего статуса в указанный (схема переходов из задания). */
     public function canTransitionTo(self $to): bool
     {
         return in_array($to, $this->allowedTransitions(), true);

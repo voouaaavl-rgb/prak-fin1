@@ -1,20 +1,18 @@
 <?php
 
-use Monolog\Handler\NullHandler;
-use Monolog\Handler\StreamHandler;
-use Monolog\Handler\SyslogUdpHandler;
-use Monolog\Processor\PsrLogMessageProcessor;
+use Monolog\Handler\NullHandler; // NullHandler — отключённый лог
+use Monolog\Handler\StreamHandler; // StreamHandler — запись логов в поток (файл, stderr)
+use Monolog\Handler\SyslogUdpHandler; // SyslogUdpHandler — отправка логов на syslog-сервер
+use Monolog\Processor\PsrLogMessageProcessor; // PsrLogMessageProcessor — подстановка значений в текст лога
 
 return [
 
     /*
     |--------------------------------------------------------------------------
-    | Default Log Channel
+    | Канал логов по умолчанию
     |--------------------------------------------------------------------------
     |
-    | This option defines the default log channel that is utilized to write
-    | messages to your logs. The value provided here should match one of
-    | the channels present in the list of "channels" configured below.
+    | Куда пишутся сообщения журнала (storage/logs/laravel.log).
     |
     */
 
@@ -22,12 +20,10 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Deprecations Log Channel
+    | Канал предупреждений об устаревании
     |--------------------------------------------------------------------------
     |
-    | This option controls the log channel that should be used to log warnings
-    | regarding deprecated PHP and library features. This allows you to get
-    | your application ready for upcoming major versions of dependencies.
+    | Куда пишутся предупреждения об устаревших функциях PHP и библиотек.
     |
     */
 
@@ -38,15 +34,10 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Log Channels
+    | Каналы логов
     |--------------------------------------------------------------------------
     |
-    | Here you may configure the log channels for your application. Laravel
-    | utilizes the Monolog PHP logging library, which includes a variety
-    | of powerful log handlers and formatters that you're free to use.
-    |
-    | Available drivers: "single", "daily", "slack", "syslog",
-    |                    "errorlog", "monolog", "custom", "stack"
+    | Настройки каналов: один файл, файл по дням, syslog, stderr и т. д.
     |
     */
 
