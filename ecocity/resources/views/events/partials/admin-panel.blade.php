@@ -62,7 +62,7 @@
         @endif
     </section>
 
-    @includeWhen(View::exists('events.partials.attendance'), 'events.partials.attendance')
+    @include('events.partials.attendance')
 
     <section class="card" aria-labelledby="history-title">
         <h2 id="history-title" class="card-title">История статусов</h2>
