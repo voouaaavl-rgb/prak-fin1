@@ -1,0 +1,129 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Enums\JoinRequestStatus;
+use App\Enums\MembershipEndReason;
+use App\Models\Invite;
+use App\Models\JoinRequest;
+use App\Models\Team;
+use App\Models\TeamMember;
+use App\Models\User;
+use Database\Seeders\Concerns\RelativeDates;
+use Illuminate\Database\Seeder;
+
+class TeamSeeder extends Seeder
+{
+    use RelativeDates;
+
+    public function run(): void
+    {
+        $u = fn (int $n) => User::where('email', sprintf('user%02d@ecocity.wsk', $n))->firstOrFail();
+
+        // Зелёный патруль: user01–user05, user05 вступил в D−10, остальные — в D−40
+        $patrol = $this->team('Зелёный патруль', 'Убираем парки и скверы по выходным. Берём с собой хорошее настроение и перчатки.', 40);
+        foreach (range(1, 5) as $n) {
+            $this->member($patrol, $u($n), $n === 1, $n === 5 ? 10 : 40);
+        }
+
+        // Чистый берег: user06–user12
+        $shore = $this->team('Чистый берег', 'Команда, которая очищает берега Есиля и городских озёр от пластика.', 45);
+        foreach (range(6, 12) as $n) {
+            $this->member($shore, $u($n), $n === 6, 40);
+        }
+
+        // Эко-десант: user13–user20
+        $landing = $this->team('Эко-десант', 'Быстро и слаженно наводим порядок там, где это нужнее всего.', 50);
+        foreach (range(13, 20) as $n) {
+            $this->member($landing, $u($n), $n === 13, 40);
+        }
+
+        // Листопад: user21–user23
+        $leaf = $this->team('Листопад', 'Осенние и весенние субботники в скверах и дворах.', 35);
+        foreach (range(21, 23) as $n) {
+            $this->member($leaf, $u($n), $n === 21, 30);
+        }
+
+        // Городские садовники: user24–user25
+        $gardeners = $this->team('Городские садовники', 'Сажаем деревья и цветы, ухаживаем за посадками.', 25);
+        foreach (range(24, 25) as $n) {
+            $this->member($gardeners, $u($n), $n === 24, 20);
+        }
+
+        // Одиночка: только капитан user26
+        $solo = $this->team('Одиночка', 'Пока в команде один человек — присоединяйтесь!', 15);
+        $this->member($solo, $u(26), true, 15);
+
+        // Старая гвардия: расформирована в D−30, ранее в ней состоял user27
+        $old = $this->team('Старая гвардия', 'Команда ветеранов первых субботников.', 70);
+        $oldMember = $this->member($old, $u(27), true, 70);
+        $oldMember->left_at = $this->daysAgo(30);
+        $oldMember->end_reason = MembershipEndReason::TeamDisbanded;
+        $oldMember->save();
+        $old->disbanded_at = $this->daysAgo(30);
+        $old->save();
+
+        // Заявки на рассмотрении
+        $this->request($leaf, $u(27), JoinRequestStatus::Pending, 1);
+        $this->request($patrol, $u(28), JoinRequestStatus::Pending, 2);
+        $this->request($landing, $u(28), JoinRequestStatus::Pending, 2);
+
+        // Отклонённая заявка user29 → «Чистый берег» (D−2 ч), повторная подача ещё недоступна
+        $rejected = $this->request($shore, $u(29), JoinRequestStatus::Rejected, 1);
+        $rejected->decided_at = $this->hoursAgo(2);
+        $rejected->decided_by = $u(6)->id;
+        $rejected->captain_comment = 'Сейчас состав укомплектован, попробуйте позже.';
+        $rejected->save();
+
+        // Приглашения «Чистого берега»: активное и просроченное
+        $captain = $u(6);
+        $active = new Invite([
+            'team_id' => $shore->id,
+            'created_by' => $captain->id,
+            'token_hash' => Invite::hashToken('TESTINVITE0000000000000000000000000000001'),
+            'expires_at' => $this->d()->addHours(config('ecocity.invite_ttl_hours')),
+            'max_uses' => config('ecocity.invite_max_uses'),
+        ]);
+        $active->created_at = $this->d();
+        $active->save();
+
+        $expired = new Invite([
+            'team_id' => $shore->id,
+            'created_by' => $captain->id,
+            'token_hash' => Invite::hashToken('TESTINVITE0000000000000000000000000000002'),
+            'expires_at' => $this->daysAgo(2),
+            'max_uses' => config('ecocity.invite_max_uses'),
+        ]);
+        $expired->created_at = $this->daysAgo(5);
+        $expired->save();
+    }
+
+    private function team(string $name, string $description, int $daysAgo): Team
+    {
+        $team = new Team(['name' => $name, 'description' => $description]);
+        $team->created_at = $this->daysAgo($daysAgo);
+        $team->save();
+
+        return $team;
+    }
+
+    private function member(Team $team, User $user, bool $captain, int $joinedDaysAgo): TeamMember
+    {
+        return TeamMember::create([
+            'team_id' => $team->id,
+            'user_id' => $user->id,
+            'is_captain' => $captain,
+            'joined_at' => $this->daysAgo($joinedDaysAgo),
+        ]);
+    }
+
+    private function request(Team $team, User $user, JoinRequestStatus $status, int $daysAgo): JoinRequest
+    {
+        $request = new JoinRequest(['team_id' => $team->id, 'user_id' => $user->id]);
+        $request->status = $status;
+        $request->created_at = $this->daysAgo($daysAgo);
+        $request->save();
+
+        return $request;
+    }
+}
