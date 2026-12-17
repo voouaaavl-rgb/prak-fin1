@@ -2,34 +2,39 @@
 
 namespace Tests\Feature\Admin;
 
-use App\Enums\MembershipEndReason;
-use App\Models\Team;
-use App\Models\TeamMember;
-use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use PHPUnit\Framework\Attributes\TestDox;
-use Tests\TestCase;
+use App\Enums\MembershipEndReason; // MembershipEndReason — причина выхода участника из команды (сам вышел, исключён, заблокирован, команда расформирована)
+use App\Models\Team; // Team — модель команды волонтёров, таблица teams
+use App\Models\TeamMember; // TeamMember — модель членства пользователя в команде, таблица team_members
+use App\Models\User; // User — модель пользователя, таблица users
+use Illuminate\Foundation\Testing\RefreshDatabase; // RefreshDatabase — пересоздаёт тестовую базу и откатывает изменения после каждого теста
+use PHPUnit\Framework\Attributes\TestDox; // TestDox — атрибут с понятным описанием теста
+use Tests\TestCase; // TestCase — базовый класс тестов проекта
 
+/** Тесты управления пользователями. */
 class UsersAdminTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase; // трейты: RefreshDatabase — чистая база для каждого теста
 
+    /** Перед каждым тестом: заполнение тестовой базы демонстрационными данными. */
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed();
     }
 
+    /** Демонстрационный администратор. */
     private function admin(): User
     {
         return User::where('email', 'admin@ecocity.wsk')->firstOrFail();
     }
 
+    /** Пользователь по номеру (user01 … user30). */
     private function user(int $n): User
     {
         return User::where('email', sprintf('user%02d@ecocity.wsk', $n))->firstOrFail();
     }
 
+    /** Тест: Поиск по телефону работает при вводе в любом формате */
     #[TestDox('Поиск по телефону работает при вводе в любом формате')]
     public function test_phone_search_any_format(): void
     {
@@ -43,6 +48,7 @@ class UsersAdminTest extends TestCase
             ->assertDontSee($this->user(8)->email);
     }
 
+    /** Тест: Фильтры и сортировка: заблокированные без команды */
     #[TestDox('Фильтры и сортировка: заблокированные без команды')]
     public function test_filters(): void
     {
@@ -53,6 +59,7 @@ class UsersAdminTest extends TestCase
             ->assertDontSee('user01@ecocity.wsk');
     }
 
+    /** Тест: CSV: UTF-8 с BOM, разделитель «;», русские заголовки, текущая выборка */
     #[TestDox('CSV: UTF-8 с BOM, разделитель «;», русские заголовки, текущая выборка')]
     public function test_csv_export(): void
     {
@@ -69,6 +76,7 @@ class UsersAdminTest extends TestCase
         $this->assertStringNotContainsString('admin@ecocity.wsk', $csv);
     }
 
+    /** Тест: 3. Обычный пользователь получает 403 на /users */
     #[TestDox('3. Обычный пользователь получает 403 на /users')]
     public function test_user_gets_403(): void
     {
@@ -77,6 +85,7 @@ class UsersAdminTest extends TestCase
         $this->actingAs($this->user(1))->post(route('users.block', $this->user(2)), ['reason' => 'Проверка'])->assertForbidden();
     }
 
+    /** Тест: Блокировка исключает из команды, причина обязательна */
     #[TestDox('Блокировка исключает из команды, причина обязательна')]
     public function test_block_member(): void
     {
@@ -93,6 +102,7 @@ class UsersAdminTest extends TestCase
         $this->assertSame(MembershipEndReason::Blocked, TeamMember::where('user_id', $user->id)->latest('id')->first()->end_reason);
     }
 
+    /** Тест: Капитана команды с участниками заблокировать нельзя; администратора — тоже */
     #[TestDox('Капитана команды с участниками заблокировать нельзя; администратора — тоже')]
     public function test_block_captain_and_admin_forbidden(): void
     {
@@ -106,6 +116,7 @@ class UsersAdminTest extends TestCase
             ->assertSessionHas('error', __('messages.cannot_block_admin'));
     }
 
+    /** Тест: Блокировка единственного участника расформировывает команду */
     #[TestDox('Блокировка единственного участника расформировывает команду')]
     public function test_block_sole_member_disbands(): void
     {
@@ -116,6 +127,7 @@ class UsersAdminTest extends TestCase
         $this->assertNotNull(Team::where('name', 'Одиночка')->first()->disbanded_at);
     }
 
+    /** Тест: Заблокированный во время сессии разлогинивается при следующем запросе */
     #[TestDox('Заблокированный во время сессии разлогинивается при следующем запросе')]
     public function test_blocked_user_is_logged_out(): void
     {

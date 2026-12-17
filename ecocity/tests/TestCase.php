@@ -2,9 +2,10 @@
 
 namespace Tests;
 
-use Illuminate\Contracts\Auth\Authenticatable;
-use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Contracts\Auth\Authenticatable; // Authenticatable — интерфейс пользователя, который может войти
+use Illuminate\Foundation\Testing\TestCase as BaseTestCase; // BaseTestCase (псевдоним TestCase) — базовый класс тестов Laravel
 
+/** Базовый класс тестов: при смене пользователя очищает сессию. */
 abstract class TestCase extends BaseTestCase
 {
     /**
