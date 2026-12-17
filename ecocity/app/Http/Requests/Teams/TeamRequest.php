@@ -2,12 +2,14 @@
 
 namespace App\Http\Requests\Teams;
 
-use App\Models\Team;
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Validator;
+use App\Models\Team; // Team — модель команды волонтёров, таблица teams
+use Illuminate\Foundation\Http\FormRequest; // FormRequest — базовый класс запроса с валидацией формы
+use Illuminate\Validation\Validator; // Validator — объект валидатора (для дополнительных проверок)
 
+/** Проверка формы создания и редактирования команды. */
 class TeamRequest extends FormRequest
 {
+    /** Кто может отправить эту форму (права проверяются ещё и в политиках). */
     public function authorize(): bool
     {
         $team = $this->route('team');
@@ -17,6 +19,7 @@ class TeamRequest extends FormRequest
             : $this->user()->can('create', Team::class);
     }
 
+    /** Подготовка данных перед проверкой (обрезка пробелов, приведение формата). */
     protected function prepareForValidation(): void
     {
         $this->merge([
@@ -25,6 +28,7 @@ class TeamRequest extends FormRequest
         ]);
     }
 
+    /** Правила валидации полей. */
     public function rules(): array
     {
         return [
@@ -33,6 +37,7 @@ class TeamRequest extends FormRequest
         ];
     }
 
+    /** Русские названия полей для сообщений об ошибках. */
     public function attributes(): array
     {
         return ['name' => 'Название команды'];

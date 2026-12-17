@@ -2,16 +2,19 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\Validator; // Validator — интерфейс валидатора
+use Illuminate\Foundation\Http\FormRequest; // FormRequest — базовый класс запроса с валидацией формы
 
+/** Проверка фильтров журнала аудита. */
 class AuditIndexRequest extends FormRequest
 {
+    /** Кто может отправить эту форму (права проверяются ещё и в политиках). */
     public function authorize(): bool
     {
         return $this->user()->can('admin');
     }
 
+    /** Правила валидации полей. */
     public function rules(): array
     {
         return [
@@ -23,6 +26,7 @@ class AuditIndexRequest extends FormRequest
         ];
     }
 
+    /** Проверенные значения фильтров. */
     public function filters(): array
     {
         $data = [];
@@ -33,5 +37,6 @@ class AuditIndexRequest extends FormRequest
         return $data;
     }
 
+    /** При неверных параметрах фильтра не показываем ошибку, а сбрасываем фильтр. */
     protected function failedValidation(Validator $validator): void {}
 }

@@ -2,33 +2,38 @@
 
 namespace Tests\Feature\Admin;
 
-use App\Models\AuditLog;
-use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use PHPUnit\Framework\Attributes\TestDox;
-use Tests\TestCase;
+use App\Models\AuditLog; // AuditLog — запись журнала аудита
+use App\Models\User; // User — модель пользователя, таблица users
+use Illuminate\Foundation\Testing\RefreshDatabase; // RefreshDatabase — пересоздаёт тестовую базу и откатывает изменения после каждого теста
+use PHPUnit\Framework\Attributes\TestDox; // TestDox — атрибут с понятным описанием теста
+use Tests\TestCase; // TestCase — базовый класс тестов проекта
 
+/** Тесты журнала аудита. */
 class AuditTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase; // трейты: RefreshDatabase — чистая база для каждого теста
 
+    /** Перед каждым тестом: заполнение тестовой базы демонстрационными данными. */
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed();
     }
 
+    /** Демонстрационный администратор. */
     private function admin(): User
     {
         return User::where('email', 'admin@ecocity.wsk')->firstOrFail();
     }
 
+    /** Тест: 3. Обычный пользователь получает 403 на /audit */
     #[TestDox('3. Обычный пользователь получает 403 на /audit')]
     public function test_user_forbidden(): void
     {
         $this->actingAs(User::where('email', 'user01@ecocity.wsk')->first())->get('/audit')->assertForbidden();
     }
 
+    /** Тест: Вход и неудачная попытка входа записываются с IP; пароль в журнал не попадает */
     #[TestDox('Вход и неудачная попытка входа записываются с IP; пароль в журнал не попадает')]
     public function test_login_is_logged_without_password(): void
     {
@@ -41,6 +46,7 @@ class AuditTest extends TestCase
         $this->assertFalse(AuditLog::where('new_values', 'like', '%wrong-password1%')->orWhere('old_values', 'like', '%userpass1%')->exists());
     }
 
+    /** Тест: Фильтры журнала и пагинация по 25 записей */
     #[TestDox('Фильтры журнала и пагинация по 25 записей')]
     public function test_filters_and_pagination(): void
     {
@@ -57,6 +63,7 @@ class AuditTest extends TestCase
             ->assertSee('Смена статуса мероприятия')->assertSee('Система');
     }
 
+    /** Тест: Записи журнала нельзя изменить или удалить средствами приложения */
     #[TestDox('Записи журнала нельзя изменить или удалить средствами приложения')]
     public function test_audit_log_is_immutable(): void
     {

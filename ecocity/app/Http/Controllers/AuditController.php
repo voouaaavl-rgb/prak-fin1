@@ -2,17 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\AuditIndexRequest;
-use App\Models\AuditLog;
-use App\Models\User;
-use Carbon\CarbonImmutable;
-use Illuminate\View\View;
+use App\Http\Requests\AuditIndexRequest; // AuditIndexRequest — проверка фильтров журнала аудита
+use App\Models\AuditLog; // AuditLog — запись журнала аудита
+use App\Models\User; // User — модель пользователя, таблица users
+use Carbon\CarbonImmutable; // CarbonImmutable — неизменяемая дата/время
+use Illuminate\View\View; // View — ответ в виде Blade-шаблона
 
 /**
  * Журнал аудита: только просмотр, записи не изменяются и не удаляются.
  */
 class AuditController extends Controller
 {
+    /** Журнал аудита с фильтрами по пользователю, типу объекта, действию и периоду. */
     public function index(AuditIndexRequest $request): View
     {
         $f = $request->filters();

@@ -2,9 +2,9 @@
 
 namespace App\Services;
 
-use App\Models\AuditLog;
-use App\Models\User;
-use Illuminate\Database\Eloquent\Model;
+use App\Models\AuditLog; // AuditLog — запись журнала аудита
+use App\Models\User; // User — модель пользователя, таблица users
+use Illuminate\Database\Eloquent\Model; // Model — базовый класс моделей Eloquent (ORM)
 
 /**
  * Запись событий в журнал аудита. Пароли, токены и хеши не сохраняются.
@@ -81,6 +81,7 @@ class AuditLogger
         }, $values);
     }
 
+    /** IP-адрес текущего запроса (в консоли — null). */
     private function ip(): ?string
     {
         if (app()->runningInConsole() && ! app()->runningUnitTests()) {

@@ -2,9 +2,9 @@
 
 namespace App\Http\Middleware;
 
-use Closure;
-use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
+use Closure; // Closure — анонимная функция
+use Illuminate\Http\Request; // Request — входящий HTTP-запрос (параметры, пользователь, сессия)
+use Symfony\Component\HttpFoundation\Response; // Response — HTTP-ответ
 
 /**
  * Заголовки безопасности для всех ответов.
@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class SecurityHeaders
 {
+    /** Добавляет к ответу заголовки безопасности (CSP, X-Frame-Options, nosniff, Referrer-Policy). */
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);

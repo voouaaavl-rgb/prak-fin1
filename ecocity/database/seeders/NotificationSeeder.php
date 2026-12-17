@@ -2,16 +2,18 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use App\Notifications\SystemNotification;
-use Database\Seeders\Concerns\RelativeDates;
-use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
+use App\Models\User; // User — модель пользователя, таблица users
+use App\Notifications\SystemNotification; // SystemNotification — внутреннее уведомление платформы (канал database)
+use Database\Seeders\Concerns\RelativeDates; // RelativeDates — даты демонстрационных данных относительно момента запуска сидера (D)
+use Illuminate\Database\Seeder; // Seeder — базовый класс для заполнения базы данными
+use Illuminate\Support\Str; // Str — помощник для строк (случайные строки, slug, обрезка текста)
 
+/** Демонстрационные уведомления. */
 class NotificationSeeder extends Seeder
 {
-    use RelativeDates;
+    use RelativeDates; // трейты: RelativeDates — относительные даты
 
+    /** Создаёт уведомления пользователям. */
     public function run(): void
     {
         $user01 = User::where('email', 'user01@ecocity.wsk')->firstOrFail();

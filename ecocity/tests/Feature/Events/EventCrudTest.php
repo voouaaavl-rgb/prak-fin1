@@ -2,21 +2,23 @@
 
 namespace Tests\Feature\Events;
 
-use App\Enums\EventStatus;
-use App\Models\Direction;
-use App\Models\Event;
-use App\Models\User;
-use App\Support\Fmt;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
-use PHPUnit\Framework\Attributes\TestDox;
-use Tests\TestCase;
+use App\Enums\EventStatus; // EventStatus — статусы мероприятия: черновик, регистрация открыта/закрыта, завершено, отменено
+use App\Models\Direction; // Direction — модель направления деятельности (озеленение, уборка парков и т. п.), таблица directions
+use App\Models\Event; // Event — модель мероприятия, таблица events
+use App\Models\User; // User — модель пользователя, таблица users
+use App\Support\Fmt; // Fmt — форматирование для шаблонов: даты в Asia/Almaty, телефоны, обрезка текста
+use Illuminate\Foundation\Testing\RefreshDatabase; // RefreshDatabase — пересоздаёт тестовую базу и откатывает изменения после каждого теста
+use Illuminate\Http\UploadedFile; // UploadedFile — загруженный файл
+use Illuminate\Support\Facades\Storage; // Storage — работа с файлами на дисках (storage/app/public)
+use PHPUnit\Framework\Attributes\TestDox; // TestDox — атрибут с понятным описанием теста
+use Tests\TestCase; // TestCase — базовый класс тестов проекта
 
+/** Тесты создания, изменения и удаления мероприятий. */
 class EventCrudTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase; // трейты: RefreshDatabase — чистая база для каждого теста
 
+    /** Перед каждым тестом: заполнение тестовой базы демонстрационными данными. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -24,11 +26,13 @@ class EventCrudTest extends TestCase
         Storage::fake('public');
     }
 
+    /** Демонстрационный администратор. */
     private function admin(): User
     {
         return User::where('email', 'admin@ecocity.wsk')->firstOrFail();
     }
 
+    /** Корректные данные формы для теста. */
     private function payload(array $overrides = []): array
     {
         return array_merge([
@@ -44,6 +48,7 @@ class EventCrudTest extends TestCase
         ], $overrides);
     }
 
+    /** Тест: 3. Обычный пользователь получает 403 на /events/new и при создании */
     #[TestDox('3. Обычный пользователь получает 403 на /events/new и при создании')]
     public function test_user_forbidden(): void
     {
@@ -54,6 +59,7 @@ class EventCrudTest extends TestCase
         $this->actingAs($user)->get('/events/1/edit')->assertForbidden();
     }
 
+    /** Тест: Создание: черновик, время по Астане хранится в UTC, изображение в двух размерах WebP */
     #[TestDox('Создание: черновик, время по Астане хранится в UTC, изображение в двух размерах WebP')]
     public function test_admin_creates_draft_with_image(): void
     {
@@ -77,6 +83,7 @@ class EventCrudTest extends TestCase
         $this->assertSame(1, $event->statusHistory()->count());
     }
 
+    /** Тест: Проверки: длительность до 12 часов, регистрация до начала, маленькое изображение и подмена типа */
     #[TestDox('Проверки: длительность до 12 часов, регистрация до начала, маленькое изображение и подмена типа')]
     public function test_validation(): void
     {
@@ -97,6 +104,7 @@ class EventCrudTest extends TestCase
             ->assertSessionHasErrors(['image' => 'Изображение должно быть не менее 800×450 пикселей.']);
     }
 
+    /** Тест: 19. Оптимистическая блокировка: устаревшая версия формы не перезаписывает изменения */
     #[TestDox('19. Оптимистическая блокировка: устаревшая версия формы не перезаписывает изменения')]
     public function test_optimistic_lock(): void
     {
@@ -133,6 +141,7 @@ class EventCrudTest extends TestCase
         $this->assertSame('Очистка берега Есиля — весна', $event->fresh()->title);
     }
 
+    /** Тест: Нельзя уменьшить лимит ниже занятых мест; при закрытой регистрации дата и лимит не меняются */
     #[TestDox('Нельзя уменьшить лимит ниже занятых мест; при закрытой регистрации дата и лимит не меняются')]
     public function test_edit_restrictions(): void
     {
@@ -147,6 +156,7 @@ class EventCrudTest extends TestCase
             ->assertSessionHasErrors(['max_participants', 'starts_at']);
     }
 
+    /** Тест: Замена и удаление изображения удаляют старые файлы */
     #[TestDox('Замена и удаление изображения удаляют старые файлы')]
     public function test_image_replace_and_remove(): void
     {
@@ -164,6 +174,7 @@ class EventCrudTest extends TestCase
         $this->assertCount(0, Storage::disk('public')->allFiles('events'));
     }
 
+    /** Тест: Удалить можно только черновик */
     #[TestDox('Удалить можно только черновик')]
     public function test_delete_only_draft(): void
     {
@@ -172,6 +183,7 @@ class EventCrudTest extends TestCase
         $this->assertNull(Event::find(7));
     }
 
+    /** Данные формы редактирования для мероприятия. */
     private function formFor(Event $event, array $overrides = []): array
     {
         return array_merge([

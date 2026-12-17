@@ -2,16 +2,16 @@
 
 namespace App\Services;
 
-use App\Enums\EventStatus;
-use App\Enums\RegistrationStatus;
-use App\Exceptions\BusinessRuleException;
-use App\Exceptions\NotEnoughSeatsException;
-use App\Models\Event;
-use App\Models\Registration;
-use App\Models\Team;
-use App\Models\User;
-use App\Support\Fmt;
-use Illuminate\Support\Facades\DB;
+use App\Enums\EventStatus; // EventStatus — статусы мероприятия: черновик, регистрация открыта/закрыта, завершено, отменено
+use App\Enums\RegistrationStatus; // RegistrationStatus — статусы регистрации команды на мероприятие: подтверждена, в листе ожидания, отменена…
+use App\Exceptions\BusinessRuleException; // BusinessRuleException — операция запрещена бизнес-правилами
+use App\Exceptions\NotEnoughSeatsException; // NotEnoughSeatsException — мест не хватает — капитану предлагается встать в лист ожидания
+use App\Models\Event; // Event — модель мероприятия, таблица events
+use App\Models\Registration; // Registration — модель регистрации команды на мероприятие, таблица registrations
+use App\Models\Team; // Team — модель команды волонтёров, таблица teams
+use App\Models\User; // User — модель пользователя, таблица users
+use App\Support\Fmt; // Fmt — форматирование для шаблонов: даты в Asia/Almaty, телефоны, обрезка текста
+use Illuminate\Support\Facades\DB; // DB — фасад для транзакций и SQL-запросов к базе данных
 
 /**
  * Регистрация команд на мероприятия (разделы 8.1–8.3).
@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\DB;
  */
 class EventRegistrationService
 {
+    /** Зависимости внедряются контейнером Laravel автоматически. */
     public function __construct(
         private WaitlistService $waitlist,
         private Notifier $notifier,
@@ -201,6 +202,7 @@ class EventRegistrationService
         return [$team, $event, $size];
     }
 
+    /** Создаёт объект регистрации (ещё не сохранённый). */
     private function newRegistration(Event $event, Team $team, User $captain, int $size): Registration
     {
         $registration = new Registration([
@@ -214,6 +216,7 @@ class EventRegistrationService
         return $registration;
     }
 
+    /** Завершает регистрацию с указанным статусом и причиной. */
     private function end(Registration $registration, RegistrationStatus $status, ?string $reason): void
     {
         $registration->status = $status;

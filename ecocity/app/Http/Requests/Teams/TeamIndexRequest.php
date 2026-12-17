@@ -2,17 +2,20 @@
 
 namespace App\Http\Requests\Teams;
 
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
+use Illuminate\Contracts\Validation\Validator; // Validator — интерфейс валидатора
+use Illuminate\Foundation\Http\FormRequest; // FormRequest — базовый класс запроса с валидацией формы
+use Illuminate\Validation\Rule; // Rule — построитель правил валидации (unique, in, exists)
 
+/** Проверка фильтров списка команд. */
 class TeamIndexRequest extends FormRequest
 {
+    /** Кто может отправить эту форму (права проверяются ещё и в политиках). */
     public function authorize(): bool
     {
         return true;
     }
 
+    /** Правила валидации полей. */
     public function rules(): array
     {
         return [
@@ -38,5 +41,6 @@ class TeamIndexRequest extends FormRequest
         return $data;
     }
 
+    /** При неверных параметрах фильтра не показываем ошибку, а сбрасываем фильтр. */
     protected function failedValidation(Validator $validator): void {}
 }

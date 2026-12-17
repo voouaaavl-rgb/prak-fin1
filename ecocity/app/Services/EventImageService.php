@@ -2,10 +2,10 @@
 
 namespace App\Services;
 
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
-use RuntimeException;
+use Illuminate\Http\UploadedFile; // UploadedFile — загруженный файл
+use Illuminate\Support\Facades\Storage; // Storage — работа с файлами на дисках (storage/app/public)
+use Illuminate\Support\Str; // Str — помощник для строк (случайные строки, slug, обрезка текста)
+use RuntimeException; // RuntimeException — стандартное исключение PHP
 
 /**
  * Изображения мероприятий: средствами GD формируются превью 400×225 и
@@ -21,6 +21,7 @@ class EventImageService
 
     private const DIR = 'events';
 
+    /** Сохраняет загруженное изображение в двух размерах WebP и возвращает базовое имя файла. */
     public function store(UploadedFile $file): string
     {
         $source = @imagecreatefromstring((string) file_get_contents($file->getRealPath()));
@@ -40,6 +41,7 @@ class EventImageService
         return $base;
     }
 
+    /** Удаляет оба файла изображения. */
     public function delete(?string $base): void
     {
         if ($base === null || $base === '') {
@@ -50,6 +52,7 @@ class EventImageService
         }
     }
 
+    /** Путь к файлу нужного размера на диске public. */
     public function path(string $base, string $size): string
     {
         return self::DIR.'/'.$base.'-'.$size.'.webp';
@@ -85,6 +88,7 @@ class EventImageService
         return $data;
     }
 
+    /** Диск хранения изображений (storage/app/public). */
     private function disk(): \Illuminate\Contracts\Filesystem\Filesystem
     {
         return Storage::disk('public');

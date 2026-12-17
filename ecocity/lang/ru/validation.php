@@ -1,5 +1,6 @@
 <?php
 
+// Русские тексты ошибок валидации. :attribute заменяется названием поля из attributes ниже.
 return [
     'accepted' => 'Необходимо подтвердить поле «:attribute».',
     'after' => 'Поле «:attribute» должно быть позже :date.',

@@ -2,18 +2,21 @@
 
 namespace App\Http\Requests;
 
-use App\Http\Requests\Concerns\RegistrationRules;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\Concerns\RegistrationRules; // RegistrationRules — общие правила регистрации для /register, /volunteer и профиля
+use Illuminate\Foundation\Http\FormRequest; // FormRequest — базовый класс запроса с валидацией формы
 
+/** Проверка формы смены пароля: текущий пароль и надёжность нового. */
 class ChangePasswordRequest extends FormRequest
 {
-    use RegistrationRules;
+    use RegistrationRules; // трейты: RegistrationRules — общие правила полей
 
+    /** Кто может отправить эту форму (права проверяются ещё и в политиках). */
     public function authorize(): bool
     {
         return $this->user() !== null;
     }
 
+    /** Правила валидации полей. */
     public function rules(): array
     {
         return [
@@ -22,6 +25,7 @@ class ChangePasswordRequest extends FormRequest
         ];
     }
 
+    /** Русские тексты ошибок валидации. */
     public function messages(): array
     {
         return [

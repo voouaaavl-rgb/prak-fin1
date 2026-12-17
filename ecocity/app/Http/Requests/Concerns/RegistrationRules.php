@@ -2,11 +2,11 @@
 
 namespace App\Http\Requests\Concerns;
 
-use App\Models\User;
-use App\Support\Phone;
-use Closure;
-use Illuminate\Validation\Rules\Password;
-use Illuminate\Validation\Validator;
+use App\Models\User; // User — модель пользователя, таблица users
+use App\Support\Phone; // Phone — нормализация телефонов Казахстана/России к виду +7XXXXXXXXXX
+use Closure; // Closure — анонимная функция
+use Illuminate\Validation\Rules\Password; // Password — правило надёжности пароля
+use Illuminate\Validation\Validator; // Validator — объект валидатора (для дополнительных проверок)
 
 /**
  * Общие правила регистрации для /register, /volunteer и профиля.
@@ -73,6 +73,7 @@ trait RegistrationRules
         }
     }
 
+    /** Телефон, приведённый к виду +7XXXXXXXXXX, или null, если номер некорректный. */
     public function normalizedPhone(): ?string
     {
         return Phone::normalize((string) $this->input('phone'));

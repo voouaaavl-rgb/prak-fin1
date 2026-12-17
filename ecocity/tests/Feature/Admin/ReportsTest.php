@@ -2,27 +2,31 @@
 
 namespace Tests\Feature\Admin;
 
-use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
-use PHPUnit\Framework\Attributes\TestDox;
-use Tests\TestCase;
+use App\Models\User; // User — модель пользователя, таблица users
+use Illuminate\Foundation\Testing\RefreshDatabase; // RefreshDatabase — пересоздаёт тестовую базу и откатывает изменения после каждого теста
+use Illuminate\Support\Facades\DB; // DB — фасад для транзакций и SQL-запросов к базе данных
+use PHPUnit\Framework\Attributes\TestDox; // TestDox — атрибут с понятным описанием теста
+use Tests\TestCase; // TestCase — базовый класс тестов проекта
 
+/** Тесты отчётов. */
 class ReportsTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase; // трейты: RefreshDatabase — чистая база для каждого теста
 
+    /** Перед каждым тестом: заполнение тестовой базы демонстрационными данными. */
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed();
     }
 
+    /** Демонстрационный администратор. */
     private function admin(): User
     {
         return User::where('email', 'admin@ecocity.wsk')->firstOrFail();
     }
 
+    /** Тест: Сводный отчёт считается агрегирующими запросами и показывает показатели по направлениям */
     #[TestDox('Сводный отчёт считается агрегирующими запросами и показывает показатели по направлениям')]
     public function test_summary(): void
     {
@@ -44,6 +48,7 @@ class ReportsTest extends TestCase
         $this->assertEqualsWithDelta(10 / 12 * 100, $rivers->attendance, 0.1);
     }
 
+    /** Тест: Топ-10 волонтёров по посещённым мероприятиям */
     #[TestDox('Топ-10 волонтёров по посещённым мероприятиям')]
     public function test_top_volunteers(): void
     {
@@ -54,6 +59,7 @@ class ReportsTest extends TestCase
         $this->assertNotContains('user19@ecocity.wsk', $top->pluck('email')); // отсутствовал
     }
 
+    /** Тест: Отчёт по мероприятию и CSV: BOM, «;», русские заголовки */
     #[TestDox('Отчёт по мероприятию и CSV: BOM, «;», русские заголовки')]
     public function test_event_report_csv(): void
     {
@@ -68,6 +74,7 @@ class ReportsTest extends TestCase
         $this->assertSame(2, substr_count($csv, ';Отсутствовал'));
     }
 
+    /** Тест: Отчёты доступны только администратору */
     #[TestDox('Отчёты доступны только администратору')]
     public function test_reports_admin_only(): void
     {

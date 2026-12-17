@@ -2,25 +2,27 @@
 
 namespace Database\Seeders;
 
-use App\Enums\EventStatus;
-use App\Enums\RegistrationStatus;
-use App\Models\Direction;
-use App\Models\Event;
-use App\Models\EventStatusHistory;
-use App\Models\Registration;
-use App\Models\RegistrationMember;
-use App\Models\Team;
-use App\Models\User;
-use Carbon\CarbonImmutable;
-use Database\Seeders\Concerns\RelativeDates;
-use Illuminate\Database\Seeder;
+use App\Enums\EventStatus; // EventStatus — статусы мероприятия: черновик, регистрация открыта/закрыта, завершено, отменено
+use App\Enums\RegistrationStatus; // RegistrationStatus — статусы регистрации команды на мероприятие: подтверждена, в листе ожидания, отменена…
+use App\Models\Direction; // Direction — модель направления деятельности (озеленение, уборка парков и т. п.), таблица directions
+use App\Models\Event; // Event — модель мероприятия, таблица events
+use App\Models\EventStatusHistory; // EventStatusHistory — модель записи истории статусов мероприятия, таблица event_status_histories
+use App\Models\Registration; // Registration — модель регистрации команды на мероприятие, таблица registrations
+use App\Models\RegistrationMember; // RegistrationMember — модель снимка состава регистрации (кто из команды идёт на мероприятие) и отметки присутствия
+use App\Models\Team; // Team — модель команды волонтёров, таблица teams
+use App\Models\User; // User — модель пользователя, таблица users
+use Carbon\CarbonImmutable; // CarbonImmutable — неизменяемая дата/время
+use Database\Seeders\Concerns\RelativeDates; // RelativeDates — даты демонстрационных данных относительно момента запуска сидера (D)
+use Illuminate\Database\Seeder; // Seeder — базовый класс для заполнения базы данными
 
+/** Демонстрационные мероприятия во всех статусах и регистрации на них. */
 class EventSeeder extends Seeder
 {
-    use RelativeDates;
+    use RelativeDates; // трейты: RelativeDates — относительные даты
 
     private User $admin;
 
+    /** Создаёт мероприятия, историю статусов, регистрации и отметки присутствия. */
     public function run(): void
     {
         $this->admin = User::where('email', 'admin@ecocity.wsk')->firstOrFail();
@@ -130,6 +132,7 @@ class EventSeeder extends Seeder
         ]);
     }
 
+    /** Создаёт одно мероприятие с историей статусов. */
     private function event(int $id, int $directionId, string $title, string $description, string $address,
         CarbonImmutable $start, CarbonImmutable $end, int $limit, CarbonImmutable $regStart, CarbonImmutable $regEnd,
         EventStatus $status): Event
@@ -177,6 +180,7 @@ class EventSeeder extends Seeder
         return $registration->load('members');
     }
 
+    /** Записывает команду в лист ожидания. */
     private function waitlisted(Event $event, Team $team): Registration
     {
         $registration = new Registration([

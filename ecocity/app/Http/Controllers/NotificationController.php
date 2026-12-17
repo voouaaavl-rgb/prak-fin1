@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Illuminate\Http\RedirectResponse; // RedirectResponse — ответ-перенаправление на другую страницу
+use Illuminate\Http\Request; // Request — входящий HTTP-запрос (параметры, пользователь, сессия)
+use Illuminate\View\View; // View — ответ в виде Blade-шаблона
 
 /**
  * Внутренние уведомления. Пользователь видит и отмечает только свои:
@@ -12,6 +12,7 @@ use Illuminate\View\View;
  */
 class NotificationController extends Controller
 {
+    /** Список уведомлений текущего пользователя. */
     public function index(Request $request): View
     {
         $user = $request->user();
@@ -22,6 +23,7 @@ class NotificationController extends Controller
         ]);
     }
 
+    /** Отмечает одно уведомление прочитанным (чужое уведомление — 404). */
     public function read(Request $request, string $id): RedirectResponse
     {
         $notification = $request->user()->notifications()->whereKey($id)->firstOrFail();
@@ -30,6 +32,7 @@ class NotificationController extends Controller
         return back()->with('success', 'Уведомление отмечено как прочитанное.');
     }
 
+    /** Отмечает все уведомления прочитанными. */
     public function readAll(Request $request): RedirectResponse
     {
         $count = $request->user()->unreadNotifications()->update(['read_at' => now()]);

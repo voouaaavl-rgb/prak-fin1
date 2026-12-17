@@ -1,3 +1,4 @@
+{{-- Флеш-сообщения (успех, предупреждение, ошибка, информация) после действий пользователя. --}}
 @if (session('success') || session('error') || session('warning') || session('info'))
     <div class="container">
         @if (session('success'))

@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use Database\Seeders\Concerns\DemoClock;
-use Illuminate\Database\Seeder;
+use Database\Seeders\Concerns\DemoClock; // DemoClock — момент D — общий для всех сидеров одного запуска
+use Illuminate\Database\Seeder; // Seeder — базовый класс для заполнения базы данными
 
 /**
  * Демонстрационные данные строго по Приложению А.
@@ -11,6 +11,7 @@ use Illuminate\Database\Seeder;
  */
 class DatabaseSeeder extends Seeder
 {
+    /** Запускает все сидеры демонстрационных данных по порядку. */
     public function run(): void
     {
         // момент D фиксируется при каждом запуске (и в каждом тесте)

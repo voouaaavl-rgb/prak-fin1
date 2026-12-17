@@ -4,13 +4,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Third Party Services
+    | Сторонние сервисы
     |--------------------------------------------------------------------------
     |
-    | This file is for storing the credentials for third party services such
-    | as Mailgun, Postmark, AWS and more. This file provides the de facto
-    | location for this type of information, allowing packages to have
-    | a conventional file to locate the various service credentials.
+    | Ключи доступа к внешним сервисам (почтовые сервисы, Slack и т. п.).
+    | Сами ключи хранятся только в .env.
     |
     */
 

@@ -2,16 +2,17 @@
 
 namespace App\Notifications;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
+use Illuminate\Bus\Queueable; // Queueable — позволяет отправить задачу в очередь
+use Illuminate\Notifications\Notification; // Notification — базовый класс уведомления
 
 /**
  * Внутреннее уведомление платформы (канал database).
  */
 class SystemNotification extends Notification
 {
-    use Queueable;
+    use Queueable; // трейты: Queueable — постановка в очередь
 
+    /** Тип события, текст уведомления и ссылка, куда ведёт уведомление. */
     public function __construct(
         public string $event,
         public string $text,

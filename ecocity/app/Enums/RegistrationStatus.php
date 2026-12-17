@@ -2,6 +2,10 @@
 
 namespace App\Enums;
 
+/**
+ * Статусы регистрации команды на мероприятие: подтверждена, в листе ожидания,
+ * отменена капитаном, исключена администратором, отменена вместе с мероприятием и т. д.
+ */
 enum RegistrationStatus: string
 {
     case Confirmed = 'confirmed';
@@ -11,6 +15,7 @@ enum RegistrationStatus: string
     case CancelledByEvent = 'cancelled_by_event';
     case WaitlistExpired = 'waitlist_expired';
 
+    /** Русское название статуса регистрации. */
     public function label(): string
     {
         return match ($this) {
@@ -43,11 +48,13 @@ enum RegistrationStatus: string
         };
     }
 
+    /** Разрешён ли переход регистрации в указанный статус. */
     public function canTransitionTo(self $to): bool
     {
         return in_array($to, $this->allowedTransitions(), true);
     }
 
+    /** CSS-модификатор цветной метки статуса. */
     public function badge(): string
     {
         return match ($this) {

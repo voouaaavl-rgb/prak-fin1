@@ -2,16 +2,18 @@
 
 namespace Tests\Feature\Auth;
 
-use App\Models\AuditLog;
-use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use PHPUnit\Framework\Attributes\TestDox;
-use Tests\TestCase;
+use App\Models\AuditLog; // AuditLog — запись журнала аудита
+use App\Models\User; // User — модель пользователя, таблица users
+use Illuminate\Foundation\Testing\RefreshDatabase; // RefreshDatabase — пересоздаёт тестовую базу и откатывает изменения после каждого теста
+use PHPUnit\Framework\Attributes\TestDox; // TestDox — атрибут с понятным описанием теста
+use Tests\TestCase; // TestCase — базовый класс тестов проекта
 
+/** Тесты входа и выхода. */
 class LoginTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase; // трейты: RefreshDatabase — чистая база для каждого теста
 
+    /** Тест: Вход по email без учёта регистра и запись в журнал аудита */
     #[TestDox('Вход по email без учёта регистра и запись в журнал аудита')]
     public function test_user_can_log_in(): void
     {
@@ -24,6 +26,7 @@ class LoginTest extends TestCase
         $this->assertTrue(AuditLog::where('action', 'auth.login')->where('user_id', $user->id)->exists());
     }
 
+    /** Тест: Неверный пароль — сообщение из Приложения Б */
     #[TestDox('Неверный пароль — сообщение из Приложения Б')]
     public function test_wrong_password(): void
     {
@@ -35,6 +38,7 @@ class LoginTest extends TestCase
         $this->assertTrue(AuditLog::where('action', 'auth.login_failed')->exists());
     }
 
+    /** Тест: После login_max_attempts неудачных попыток вход блокируется с числом секунд */
     #[TestDox('После login_max_attempts неудачных попыток вход блокируется с числом секунд')]
     public function test_login_is_throttled(): void
     {
@@ -56,6 +60,7 @@ class LoginTest extends TestCase
         $this->assertGuest();
     }
 
+    /** Тест: Заблокированный пользователь не может войти */
     #[TestDox('Заблокированный пользователь не может войти')]
     public function test_blocked_user_cannot_log_in(): void
     {
@@ -66,6 +71,7 @@ class LoginTest extends TestCase
         $this->assertGuest();
     }
 
+    /** Тест: Пользователь, заблокированный во время сессии, выходит при следующем запросе */
     #[TestDox('Пользователь, заблокированный во время сессии, выходит при следующем запросе')]
     public function test_blocked_during_session_is_logged_out(): void
     {
@@ -78,6 +84,7 @@ class LoginTest extends TestCase
         $this->assertGuest();
     }
 
+    /** Тест: GET /logout возвращает 405, выход — только POST */
     #[TestDox('GET /logout возвращает 405, выход — только POST')]
     public function test_logout_requires_post(): void
     {
@@ -88,6 +95,7 @@ class LoginTest extends TestCase
         $this->assertGuest();
     }
 
+    /** Тест: Временный пароль: все страницы ведут на /profile/password до смены пароля */
     #[TestDox('Временный пароль: все страницы ведут на /profile/password до смены пароля')]
     public function test_must_change_password(): void
     {

@@ -2,12 +2,12 @@
 
 namespace App\Services;
 
-use App\Exceptions\BusinessRuleException;
-use App\Models\Invite;
-use App\Models\Team;
-use App\Models\User;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
+use App\Exceptions\BusinessRuleException; // BusinessRuleException — операция запрещена бизнес-правилами
+use App\Models\Invite; // Invite — модель ссылки-приглашения в команду, таблица invites
+use App\Models\Team; // Team — модель команды волонтёров, таблица teams
+use App\Models\User; // User — модель пользователя, таблица users
+use Illuminate\Support\Facades\DB; // DB — фасад для транзакций и SQL-запросов к базе данных
+use Illuminate\Support\Str; // Str — помощник для строк (случайные строки, slug, обрезка текста)
 
 /**
  * Приглашения в команду. В БД хранится только SHA-256 токена,
@@ -15,6 +15,7 @@ use Illuminate\Support\Str;
  */
 class InviteService
 {
+    /** Зависимости внедряются контейнером Laravel автоматически. */
     public function __construct(
         private TeamMembershipService $membership,
         private AuditLogger $audit,
@@ -43,6 +44,7 @@ class InviteService
         return ['invite' => $invite, 'token' => $token];
     }
 
+    /** Отзывает приглашение. */
     public function revoke(Invite $invite, User $captain): void
     {
         if ($invite->revoked_at === null) {

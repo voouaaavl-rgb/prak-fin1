@@ -2,11 +2,11 @@
 
 namespace Database\Factories;
 
-use App\Enums\UserRole;
-use App\Models\User;
-use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
+use App\Enums\UserRole; // UserRole — роль пользователя: администратор или обычный пользователь (волонтёр)
+use App\Models\User; // User — модель пользователя, таблица users
+use Illuminate\Database\Eloquent\Factories\Factory; // Factory — фабрика тестовых записей
+use Illuminate\Support\Facades\Hash; // Hash — хеширование и проверка паролей (bcrypt)
+use Illuminate\Support\Str; // Str — помощник для строк (случайные строки, slug, обрезка текста)
 
 /**
  * @extends Factory<User>
@@ -15,6 +15,7 @@ class UserFactory extends Factory
 {
     protected static ?string $password;
 
+    /** Значения полей по умолчанию для тестового пользователя. */
     public function definition(): array
     {
         return [
@@ -26,11 +27,13 @@ class UserFactory extends Factory
         ];
     }
 
+    /** Состояние фабрики: администратор. */
     public function admin(): static
     {
         return $this->afterMaking(fn (User $user) => $user->role = UserRole::Admin);
     }
 
+    /** Состояние фабрики: заблокированный пользователь. */
     public function blocked(string $reason = 'Нарушение правил сообщества'): static
     {
         return $this->afterMaking(function (User $user) use ($reason) {
