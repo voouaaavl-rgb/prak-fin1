@@ -27,7 +27,7 @@
                 </div>
                 <h1>{{ $event->title }}</h1>
             </div>
-            @includeWhen(View::exists('events.partials.admin-buttons'), 'events.partials.admin-buttons')
+            @include('events.partials.admin-buttons')
         </div>
 
         <div class="layout-aside">
@@ -62,7 +62,7 @@
                     <p class="mt-1 mb-0"><strong>Лист ожидания:</strong> {{ $waitlist->count() }} {{ Fmt::plural($waitlist->count(), 'команда', 'команды', 'команд') }}</p>
                 </section>
 
-                @includeWhen(View::exists('events.partials.admin-panel'), 'events.partials.admin-panel')
+                @include('events.partials.admin-panel')
             </div>
 
             <aside class="stack">
@@ -84,13 +84,7 @@
                     @if ($event->status === App\Enums\EventStatus::Open && $event->registrationNotStarted())
                         <p>Регистрация начнётся {{ Fmt::dt($event->registration_starts_at) }}</p>
                     @endif
-                    @if (View::exists('events.partials.participation'))
-                        @include('events.partials.participation')
-                    @else
-                        @guest
-                            <p>Участие возможно только в составе команды. <a href="{{ route('login') }}">Войдите</a>, чтобы зарегистрировать свою команду.</p>
-                        @endguest
-                    @endif
+                    @include('events.partials.participation')
                 </section>
             </aside>
         </div>

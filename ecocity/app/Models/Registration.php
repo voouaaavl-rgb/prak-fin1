@@ -11,6 +11,12 @@ class Registration extends Model
 {
     protected $fillable = ['event_id', 'team_id', 'team_size', 'created_by'];
 
+    /**
+     * Микросекунды сохраняются для waitlisted_at (DATETIME(6)) — порядок FIFO
+     * листа ожидания; остальные столбцы MySQL округляет до секунд.
+     */
+    protected $dateFormat = 'Y-m-d H:i:s.u';
+
     protected function casts(): array
     {
         return [
