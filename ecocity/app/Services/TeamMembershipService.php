@@ -24,6 +24,7 @@ class TeamMembershipService
     public function __construct(
         private Notifier $notifier,
         private AuditLogger $audit,
+        private RosterSyncService $roster,
     ) {}
 
     /* ------------------------------------------------------------------
@@ -127,6 +128,9 @@ class TeamMembershipService
             $this->ensurePending($request);
             $applicant = User::whereKey($request->user_id)->lockForUpdate()->firstOrFail();
             $team = $request->team;
+            // правила членства проверяются до проверок регистраций на мероприятия
+            $this->ensureCanJoinAnyTeam($applicant);
+            $this->ensureTeamActive($team);
 
             $this->changeRoster($team, +1, function (Team $team) use ($applicant) {
                 $this->ensureCanJoinAnyTeam($applicant);
@@ -171,6 +175,8 @@ class TeamMembershipService
     public function joinByInvite(Team $team, User $user): void
     {
         $user = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+        $this->ensureCanJoinAnyTeam($user);
+        $this->ensureTeamActive($team);
 
         $this->changeRoster($team, +1, function (Team $team) use ($user) {
             $this->ensureCanJoinAnyTeam($user);
@@ -325,21 +331,28 @@ class TeamMembershipService
      * ------------------------------------------------------------------ */
 
     /**
-     * Единая точка изменения состава: блокировка команды и выполнение изменения
+     * Единая точка изменения состава: блокировка команды, проверки
+     * регистраций на мероприятия, изменение и синхронизация снимков —
      * в одной транзакции.
      *
      * @param  callable(Team): void  $apply
      */
     protected function changeRoster(Team $team, int $delta, callable $apply): void
     {
-        DB::transaction(function () use ($team, $apply) {
+        DB::transaction(function () use ($team, $delta, $apply) {
             $team = Team::whereKey($team->id)->lockForUpdate()->firstOrFail();
+            // проверки раздела 8.4 для всех действующих регистраций команды
+            $registrations = $this->roster->guard($team, $delta);
             $apply($team);
+            $this->roster->sync($team, $registrations, $delta);
         });
     }
 
-    /** Действия перед расформированием (расширяется регистрациями на мероприятия) */
-    protected function beforeDisband(Team $team): void {}
+    /** Перед расформированием отменяются действующие регистрации команды */
+    protected function beforeDisband(Team $team): void
+    {
+        $this->roster->cancelForDisband($team);
+    }
 
     private function addMember(Team $team, User $user): TeamMember
     {
