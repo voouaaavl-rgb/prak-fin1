@@ -3,6 +3,7 @@
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\EventAdminController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\InviteController;
 use App\Http\Controllers\JoinRequestController;
@@ -90,6 +91,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/applications/{application}', [ApplicationController::class, 'show'])->name('applications.show');
     Route::post('/applications/{application}/approve', [ApplicationController::class, 'approve'])->name('applications.approve');
     Route::post('/applications/{application}/reject', [ApplicationController::class, 'reject'])->name('applications.reject');
+
+    Route::get('/events/new', [EventAdminController::class, 'create'])->name('events.create');
+    Route::post('/events', [EventAdminController::class, 'store'])->name('events.store');
+    Route::get('/events/{event}/edit', [EventAdminController::class, 'edit'])->whereNumber('event')->name('events.edit');
+    Route::put('/events/{event}', [EventAdminController::class, 'update'])->whereNumber('event')->name('events.update');
+    Route::delete('/events/{event}', [EventAdminController::class, 'destroy'])->whereNumber('event')->name('events.destroy');
 
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
     Route::get('/users/export.csv', [UserController::class, 'export'])->name('users.export');

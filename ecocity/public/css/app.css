@@ -427,3 +427,4 @@ details.disclosure[open] > summary { margin-bottom: 12px; }
 .row-action > summary::-webkit-details-marker { display: none; }
 .row-action[open] > summary { margin-bottom: 8px; }
 .row-action .form { min-width: 220px; }
+.event-form-img { border-radius: var(--radius-sm, 8px); max-width: 400px; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
