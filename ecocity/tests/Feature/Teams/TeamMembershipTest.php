@@ -125,17 +125,18 @@ class TeamMembershipTest extends TestCase
     #[TestDox('Капитан исключает участника, история членства сохраняется')]
     public function test_captain_kicks_member(): void
     {
-        $team = $this->team('Листопад');
-        $member = TeamMember::where('team_id', $team->id)->where('user_id', $this->user(23)->id)->firstOrFail();
+        $team = $this->team('Эко-десант');
+        $member = TeamMember::where('team_id', $team->id)->where('user_id', $this->user(20)->id)->firstOrFail();
 
-        $this->actingAs($this->user(21))
+        $this->actingAs($this->user(13))
             ->delete(route('teams.members.destroy', [$team, $member]))
             ->assertSessionHas('success');
 
         $member->refresh();
         $this->assertNotNull($member->left_at);
         $this->assertSame(MembershipEndReason::KickedByCaptain, $member->end_reason);
-        $this->assertSame(2, $team->members()->count());
+        $this->assertSame(7, $team->members()->count());
+        $this->assertSame(1, $this->user(20)->notifications()->where('data->event', 'team.member_kicked')->count());
     }
 
     #[TestDox('Обычный участник не может исключать и видеть блок управления')]

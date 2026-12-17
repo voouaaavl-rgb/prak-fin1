@@ -16,10 +16,13 @@ use Illuminate\Support\Facades\Notification;
 class Notifier
 {
     /**
-     * @param  User|iterable<User>  $users
+     * @param  User|iterable<User>|null  $users
      */
-    public function send(User|iterable $users, string $event, string $text, ?string $url = null): void
+    public function send(User|iterable|null $users, string $event, string $text, ?string $url = null): void
     {
+        if ($users === null) {
+            return;
+        }
         $recipients = $users instanceof User ? collect([$users]) : collect($users);
         $recipients = $recipients->filter()->unique('id')->values();
 

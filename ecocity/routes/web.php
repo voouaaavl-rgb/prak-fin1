@@ -1,14 +1,18 @@
 <?php
 
 use App\Http\Controllers\ApplicationController;
+use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\EventAdminController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\EventStatusController;
 use App\Http\Controllers\InviteController;
 use App\Http\Controllers\JoinRequestController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\UserController;
@@ -77,6 +81,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/teams/{team}/invites', [InviteController::class, 'store'])->name('invites.store');
     Route::delete('/invites/{invite}', [InviteController::class, 'destroy'])->name('invites.destroy');
     Route::post('/invite/{token}', [InviteController::class, 'accept'])->name('invites.accept');
+
+    Route::post('/events/{event}/registrations', [RegistrationController::class, 'store'])->whereNumber('event')->name('registrations.store');
+    Route::post('/events/{event}/waitlist', [RegistrationController::class, 'waitlist'])->whereNumber('event')->name('registrations.waitlist');
+    Route::delete('/registrations/{registration}', [RegistrationController::class, 'destroy'])->name('registrations.destroy');
+    Route::post('/registrations/{registration}/exclude', [RegistrationController::class, 'exclude'])->name('registrations.exclude');
 });
 
 // страница приглашения доступна и гостю
@@ -90,6 +99,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/applications/{application}', [ApplicationController::class, 'show'])->name('applications.show');
     Route::post('/applications/{application}/approve', [ApplicationController::class, 'approve'])->name('applications.approve');
     Route::post('/applications/{application}/reject', [ApplicationController::class, 'reject'])->name('applications.reject');
+
+    Route::get('/events/new', [EventAdminController::class, 'create'])->name('events.create');
+    Route::post('/events', [EventAdminController::class, 'store'])->name('events.store');
+    Route::get('/events/{event}/edit', [EventAdminController::class, 'edit'])->whereNumber('event')->name('events.edit');
+    Route::put('/events/{event}', [EventAdminController::class, 'update'])->whereNumber('event')->name('events.update');
+    Route::delete('/events/{event}', [EventAdminController::class, 'destroy'])->whereNumber('event')->name('events.destroy');
+    Route::post('/events/{event}/status', [EventStatusController::class, 'update'])->whereNumber('event')->name('events.status');
+    Route::post('/events/{event}/attendance', [AttendanceController::class, 'update'])->whereNumber('event')->name('events.attendance');
 
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
     Route::get('/users/export.csv', [UserController::class, 'export'])->name('users.export');

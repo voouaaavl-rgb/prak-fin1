@@ -23,4 +23,26 @@ class EventPolicy
     {
         return $user->isAdmin();
     }
+
+    public function update(User $user, Event $event): bool
+    {
+        return $user->isAdmin();
+    }
+
+    /** Удаление — только черновика */
+    public function delete(User $user, Event $event): bool
+    {
+        return $user->isAdmin() && $event->status === EventStatus::Draft;
+    }
+
+    public function changeStatus(User $user, Event $event): bool
+    {
+        return $user->isAdmin();
+    }
+
+    /** Регистрирует команду только капитан */
+    public function register(User $user, Event $event): bool
+    {
+        return ! $user->isAdmin() && (bool) $user->membership?->is_captain;
+    }
 }
