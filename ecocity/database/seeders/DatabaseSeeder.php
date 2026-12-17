@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use Database\Seeders\Concerns\DemoClock;
 use Illuminate\Database\Seeder;
 
 /**
@@ -12,6 +13,9 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // момент D фиксируется при каждом запуске (и в каждом тесте)
+        DemoClock::start();
+
         $this->call([
             DirectionSeeder::class,
             UserSeeder::class,
