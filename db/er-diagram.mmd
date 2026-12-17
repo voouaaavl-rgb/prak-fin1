@@ -1,0 +1,241 @@
+erDiagram
+    users {
+        bigint_u id PK
+        varchar[100] name
+        varchar[255] email UK
+        varchar[12] phone UK
+        varchar[255] password
+        varchar[10] role
+        tinyint[1] is_blocked
+        varchar[500] blocked_reason "NULL"
+        datetime blocked_at "NULL"
+        tinyint[1] must_change_password
+        varchar[100] remember_token "NULL"
+        timestamp created_at "NULL"
+        timestamp updated_at "NULL"
+    }
+    directions {
+        bigint_u id PK
+        varchar[100] name UK
+        varchar[60] slug UK
+        varchar[500] description
+        varchar[100] placeholder
+        varchar[50] icon
+        smallint_u sort
+        timestamp created_at "NULL"
+        timestamp updated_at "NULL"
+    }
+    teams {
+        bigint_u id PK
+        varchar[50] name
+        text description "NULL"
+        datetime disbanded_at "NULL"
+        varchar[50] active_name_key UK "NULL, generated"
+        timestamp created_at "NULL"
+        timestamp updated_at "NULL"
+    }
+    team_members {
+        bigint_u id PK
+        bigint_u team_id FK
+        bigint_u user_id FK
+        tinyint[1] is_captain
+        datetime joined_at
+        datetime left_at "NULL"
+        varchar[30] end_reason "NULL"
+        bigint_u active_user_id UK "NULL, generated"
+        bigint_u active_captain_team_id UK "NULL, generated"
+        timestamp created_at "NULL"
+        timestamp updated_at "NULL"
+    }
+    join_requests {
+        bigint_u id PK
+        bigint_u team_id FK
+        bigint_u user_id FK, UK "unique(user_id+pending_team_id)"
+        varchar[20] status
+        varchar[500] message "NULL"
+        varchar[500] captain_comment "NULL"
+        datetime decided_at "NULL"
+        bigint_u decided_by FK "NULL"
+        bigint_u pending_team_id UK "NULL, generated, unique(user_id+pending_team_id)"
+        timestamp created_at "NULL"
+        timestamp updated_at "NULL"
+    }
+    invites {
+        bigint_u id PK
+        bigint_u team_id FK
+        bigint_u created_by FK
+        char[64] token_hash UK
+        datetime expires_at
+        smallint_u max_uses
+        smallint_u uses
+        datetime revoked_at "NULL"
+        timestamp created_at "NULL"
+        timestamp updated_at "NULL"
+    }
+    events {
+        bigint_u id PK
+        bigint_u direction_id FK
+        varchar[150] title
+        text description
+        datetime starts_at
+        datetime ends_at
+        varchar[255] address
+        int_u max_participants
+        datetime registration_starts_at
+        datetime registration_ends_at
+        varchar[20] status
+        varchar[1000] cancel_reason "NULL"
+        varchar[100] image "NULL"
+        int_u version
+        bigint_u created_by FK "NULL"
+        timestamp created_at "NULL"
+        timestamp updated_at "NULL"
+    }
+    event_status_histories {
+        bigint_u id PK
+        bigint_u event_id FK
+        bigint_u user_id FK "NULL"
+        varchar[20] from_status "NULL"
+        varchar[20] to_status
+        varchar[1000] comment "NULL"
+        datetime created_at
+    }
+    registrations {
+        bigint_u id PK
+        bigint_u event_id FK, UK "unique(event_id+active_team_id)"
+        bigint_u team_id FK
+        varchar[30] status
+        smallint_u team_size
+        datetime[6] waitlisted_at "NULL"
+        datetime confirmed_at "NULL"
+        datetime ended_at "NULL"
+        varchar[1000] end_reason "NULL"
+        bigint_u created_by FK "NULL"
+        bigint_u active_team_id UK "NULL, generated, unique(event_id+active_team_id)"
+        timestamp created_at "NULL"
+        timestamp updated_at "NULL"
+    }
+    registration_members {
+        bigint_u id PK
+        bigint_u registration_id FK, UK "unique(registration_id+user_id)"
+        bigint_u user_id FK, UK "unique(registration_id+user_id)"
+        tinyint[1] attended "NULL"
+        datetime attendance_marked_at "NULL"
+        timestamp created_at "NULL"
+        timestamp updated_at "NULL"
+    }
+    volunteer_applications {
+        bigint_u id PK
+        varchar[100] full_name
+        varchar[255] email
+        varchar[12] phone
+        varchar[20] participation
+        varchar[50] team_name "NULL"
+        bigint_u direction_id FK
+        json time_slots
+        text comment "NULL"
+        varchar[20] status
+        varchar[1000] reject_reason "NULL"
+        bigint_u reviewed_by FK "NULL"
+        datetime reviewed_at "NULL"
+        bigint_u user_id FK "NULL"
+        varchar[45] ip_address "NULL"
+        timestamp created_at "NULL"
+        timestamp updated_at "NULL"
+    }
+    notifications {
+        char[36] id PK
+        varchar[255] type
+        varchar[255] notifiable_type
+        bigint_u notifiable_id
+        text data
+        timestamp read_at "NULL"
+        timestamp created_at "NULL"
+        timestamp updated_at "NULL"
+    }
+    audit_logs {
+        bigint_u id PK
+        bigint_u user_id FK "NULL"
+        varchar[60] action
+        varchar[60] subject_type "NULL"
+        bigint_u subject_id "NULL"
+        json old_values "NULL"
+        json new_values "NULL"
+        varchar[45] ip_address "NULL"
+        datetime created_at
+    }
+    sessions {
+        varchar[255] id PK
+        bigint_u user_id "NULL"
+        varchar[45] ip_address "NULL"
+        text user_agent "NULL"
+        longtext payload
+        int last_activity
+    }
+    cache {
+        varchar[255] key PK
+        mediumtext value
+        int expiration
+    }
+    cache_locks {
+        varchar[255] key PK
+        varchar[255] owner
+        int expiration
+    }
+    jobs {
+        bigint_u id PK
+        varchar[255] queue
+        longtext payload
+        tinyint_u attempts
+        int_u reserved_at "NULL"
+        int_u available_at
+        int_u created_at
+    }
+    job_batches {
+        varchar[255] id PK
+        varchar[255] name
+        int total_jobs
+        int pending_jobs
+        int failed_jobs
+        longtext failed_job_ids
+        mediumtext options "NULL"
+        int cancelled_at "NULL"
+        int created_at
+        int finished_at "NULL"
+    }
+    failed_jobs {
+        bigint_u id PK
+        varchar[255] uuid UK
+        text connection
+        text queue
+        longtext payload
+        longtext exception
+        timestamp failed_at "generated"
+    }
+    migrations {
+        int_u id PK
+        varchar[255] migration
+        int batch
+    }
+    users |o--o{ audit_logs : "user_id (SET NULL)"
+    events ||--o{ event_status_histories : "event_id (CASCADE)"
+    users |o--o{ event_status_histories : "user_id (SET NULL)"
+    users |o--o{ events : "created_by (SET NULL)"
+    directions ||--o{ events : "direction_id (RESTRICT)"
+    users ||--o{ invites : "created_by (RESTRICT)"
+    teams ||--o{ invites : "team_id (RESTRICT)"
+    users |o--o{ join_requests : "decided_by (SET NULL)"
+    teams ||--o{ join_requests : "team_id (RESTRICT)"
+    users ||--o{ join_requests : "user_id (RESTRICT)"
+    registrations ||--o{ registration_members : "registration_id (CASCADE)"
+    users ||--o{ registration_members : "user_id (RESTRICT)"
+    users |o--o{ registrations : "created_by (SET NULL)"
+    events ||--o{ registrations : "event_id (RESTRICT)"
+    teams ||--o{ registrations : "team_id (RESTRICT)"
+    teams ||--o{ team_members : "team_id (RESTRICT)"
+    users ||--o{ team_members : "user_id (RESTRICT)"
+    directions ||--o{ volunteer_applications : "direction_id (RESTRICT)"
+    users |o--o{ volunteer_applications : "reviewed_by (SET NULL)"
+    users |o--o{ volunteer_applications : "user_id (SET NULL)"
+    users |o..o{ notifications : "notifiable_id (morph)"
+    users |o..o{ sessions : "user_id (без FK)"
