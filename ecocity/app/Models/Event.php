@@ -71,6 +71,15 @@ class Event extends Model
         return $this->hasMany(EventStatusHistory::class);
     }
 
+    /** @return list<string> статусы, видимые не только администратору */
+    public static function publicStatuses(): array
+    {
+        return array_values(array_map(
+            fn (EventStatus $s) => $s->value,
+            array_filter(EventStatus::cases(), fn (EventStatus $s) => $s->isPublic()),
+        ));
+    }
+
     /** Мероприятия, видимые не администратору */
     public function scopePublished(Builder $query): Builder
     {
