@@ -1,0 +1,139 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\JoinRequestStatus;
+use App\Enums\RegistrationStatus;
+use App\Http\Requests\Teams\TeamIndexRequest;
+use App\Http\Requests\Teams\TeamRequest;
+use App\Http\Requests\Teams\TransferCaptaincyRequest;
+use App\Models\JoinRequest;
+use App\Models\Team;
+use App\Models\TeamMember;
+use App\Services\TeamMembershipService;
+use App\Services\TeamQueryService;
+use App\Support\Fmt;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
+
+class TeamController extends Controller
+{
+    public function index(TeamIndexRequest $request, TeamQueryService $query): View
+    {
+        Gate::authorize('viewAny', Team::class);
+
+        return view('teams.index', [
+            'teams' => $query->paginate($request->filters()),
+            'filters' => $request->filters(),
+            'maxSize' => (int) config('ecocity.max_team_size'),
+        ]);
+    }
+
+    public function create(Request $request): View|RedirectResponse
+    {
+        Gate::authorize('create', Team::class);
+
+        if ($membership = $request->user()->membership) {
+            return redirect()->route('teams.show', $membership->team_id)
+                ->with('error', __('messages.already_in_team', ['team' => $membership->team->name]));
+        }
+
+        return view('teams.form', ['team' => null]);
+    }
+
+    public function store(TeamRequest $request, TeamMembershipService $service): RedirectResponse
+    {
+        $team = $service->createTeam($request->user(), $request->validated('name'), $request->validated('description'));
+
+        return redirect()->route('teams.show', $team)->with('success', __('messages.team_created', ['team' => $team->name]));
+    }
+
+    public function show(Request $request, Team $team): View
+    {
+        Gate::authorize('view', $team);
+        $user = $request->user();
+        $isAdmin = $user->isAdmin();
+        $canManage = $user->can('manage', $team);
+
+        $team->load(['members' => fn ($q) => $q->with('user')->orderByDesc('is_captain')->orderBy('joined_at')]);
+
+        $registrations = $team->registrations()
+            ->with('event')
+            ->withCount('members')
+            ->when(! $isAdmin, fn ($q) => $q->whereIn('status', array_merge(RegistrationStatus::activeValues(), [])))
+            ->latest('id')
+            ->get();
+
+        $myRequest = null;
+        $cooldownUntil = null;
+        if (! $isAdmin && $user->membership === null) {
+            $myRequest = JoinRequest::where('team_id', $team->id)->where('user_id', $user->id)
+                ->where('status', JoinRequestStatus::Pending->value)->first();
+            $lastRejected = JoinRequest::where('team_id', $team->id)->where('user_id', $user->id)
+                ->where('status', JoinRequestStatus::Rejected->value)->latest('decided_at')->first();
+            $until = $lastRejected?->decided_at?->copy()->addHours((int) config('ecocity.reapply_cooldown_hours'));
+            $cooldownUntil = $until?->isFuture() ? Fmt::dt($until) : null;
+        }
+
+        return view('teams.show', [
+            'team' => $team,
+            'captain' => $team->members->firstWhere('is_captain', true),
+            'registrations' => $registrations,
+            'canManage' => $canManage,
+            'isAdmin' => $isAdmin,
+            'isMember' => $user->isMemberOf($team),
+            'myRequest' => $myRequest,
+            'cooldownUntil' => $cooldownUntil,
+            'pendingRequests' => $canManage
+                ? $team->joinRequests()->with('user')->where('status', JoinRequestStatus::Pending->value)->oldest()->get()
+                : collect(),
+            'invites' => $canManage ? $team->invites()->latest()->get() : collect(),
+            'history' => $isAdmin ? $team->memberships()->with('user')->orderBy('joined_at')->get() : collect(),
+            'newInviteUrl' => session('invite_url'),
+            'maxSize' => (int) config('ecocity.max_team_size'),
+        ]);
+    }
+
+    public function edit(Team $team): View
+    {
+        Gate::authorize('update', $team);
+
+        return view('teams.form', ['team' => $team]);
+    }
+
+    public function update(TeamRequest $request, Team $team, TeamMembershipService $service): RedirectResponse
+    {
+        $service->updateTeam($team, $request->validated('name'), $request->validated('description'));
+
+        return redirect()->route('teams.show', $team)->with('success', __('messages.team_updated'));
+    }
+
+    public function leave(Request $request, Team $team, TeamMembershipService $service): RedirectResponse
+    {
+        Gate::authorize('leave', $team);
+
+        $disbanded = $service->leave($request->user());
+
+        return redirect()->route('teams.index')->with('success', $disbanded
+            ? __('messages.left_and_disbanded', ['team' => $team->name])
+            : __('messages.left_team', ['team' => $team->name]));
+    }
+
+    public function kick(Request $request, Team $team, TeamMember $member, TeamMembershipService $service): RedirectResponse
+    {
+        Gate::authorize('kick', $team);
+
+        $service->kick($team, $member, $request->user());
+
+        return redirect()->route('teams.show', $team)->with('success', __('messages.member_kicked', ['user' => $member->user->name]));
+    }
+
+    public function transfer(TransferCaptaincyRequest $request, Team $team, TeamMembershipService $service): RedirectResponse
+    {
+        $newCaptain = $service->transferCaptaincy($team, $request->user(), (int) $request->validated('user_id'));
+
+        return redirect()->route('teams.show', $team)->with('success', __('messages.captain_transferred', ['user' => $newCaptain->name]));
+    }
+}
