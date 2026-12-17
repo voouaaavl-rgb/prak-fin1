@@ -26,6 +26,12 @@ class User extends Authenticatable
         'password',
     ];
 
+    protected $attributes = [
+        'role' => 'user',
+        'is_blocked' => false,
+        'must_change_password' => false,
+    ];
+
     /** @var list<string> */
     protected $hidden = [
         'password',
