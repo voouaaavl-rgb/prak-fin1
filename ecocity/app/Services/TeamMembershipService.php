@@ -2,17 +2,17 @@
 
 namespace App\Services;
 
-use App\Enums\JoinRequestStatus;
-use App\Enums\MembershipEndReason;
-use App\Exceptions\BusinessRuleException;
-use App\Models\JoinRequest;
-use App\Models\Team;
-use App\Models\TeamMember;
-use App\Models\User;
-use App\Support\Fmt;
-use Illuminate\Database\QueryException;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
+use App\Enums\JoinRequestStatus; // JoinRequestStatus — статусы заявки на вступление в команду: на рассмотрении, одобрена, отклонена, отозвана…
+use App\Enums\MembershipEndReason; // MembershipEndReason — причина выхода участника из команды (сам вышел, исключён, заблокирован, команда расформирована)
+use App\Exceptions\BusinessRuleException; // BusinessRuleException — операция запрещена бизнес-правилами
+use App\Models\JoinRequest; // JoinRequest — модель заявки на вступление в команду, таблица join_requests
+use App\Models\Team; // Team — модель команды волонтёров, таблица teams
+use App\Models\TeamMember; // TeamMember — модель членства пользователя в команде, таблица team_members
+use App\Models\User; // User — модель пользователя, таблица users
+use App\Support\Fmt; // Fmt — форматирование для шаблонов: даты в Asia/Almaty, телефоны, обрезка текста
+use Illuminate\Database\QueryException; // QueryException — ошибка SQL-запроса
+use Illuminate\Support\Facades\DB; // DB — фасад для транзакций и SQL-запросов к базе данных
+use Illuminate\Validation\ValidationException; // ValidationException — ошибка валидации с сообщениями для полей
 
 /**
  * Бизнес-логика команд: создание, заявки, вступление, выход, исключение,
@@ -21,6 +21,7 @@ use Illuminate\Validation\ValidationException;
  */
 class TeamMembershipService
 {
+    /** Зависимости внедряются контейнером Laravel автоматически. */
     public function __construct(
         private Notifier $notifier,
         private AuditLogger $audit,
@@ -31,6 +32,7 @@ class TeamMembershipService
      | Команда
      * ------------------------------------------------------------------ */
 
+    /** Создаёт команду, создатель становится капитаном. */
     public function createTeam(User $user, string $name, ?string $description): Team
     {
         $this->ensureCanJoinAnyTeam($user);
@@ -55,6 +57,7 @@ class TeamMembershipService
         }));
     }
 
+    /** Меняет название и описание команды (проверка уникальности названия). */
     public function updateTeam(Team $team, string $name, ?string $description): Team
     {
         return $this->guardUniqueName(fn () => DB::transaction(function () use ($team, $name, $description) {
@@ -73,6 +76,7 @@ class TeamMembershipService
      | Заявки на вступление
      * ------------------------------------------------------------------ */
 
+    /** Подаёт заявку в команду (повторно — не раньше чем через 24 часа после отклонения). */
     public function apply(User $user, Team $team, ?string $message): JoinRequest
     {
         return DB::transaction(function () use ($user, $team, $message) {
@@ -111,6 +115,7 @@ class TeamMembershipService
         });
     }
 
+    /** Отзывает заявку пользователя. */
     public function withdraw(JoinRequest $request, User $user): void
     {
         DB::transaction(function () use ($request, $user) {
@@ -121,6 +126,7 @@ class TeamMembershipService
         });
     }
 
+    /** Одобряет заявку: проверки, добавление участника, синхронизация регистраций. */
     public function approve(JoinRequest $request, User $captain, ?string $comment = null): void
     {
         DB::transaction(function () use ($request, $captain, $comment) {
@@ -151,6 +157,7 @@ class TeamMembershipService
         });
     }
 
+    /** Отклоняет заявку и уведомляет пользователя. */
     public function reject(JoinRequest $request, User $captain, ?string $comment = null): void
     {
         DB::transaction(function () use ($request, $captain, $comment) {
@@ -268,6 +275,7 @@ class TeamMembershipService
         $this->audit->log('team.member_blocked', $team, [], ['user_id' => $user->id], $admin);
     }
 
+    /** Передаёт капитанство другому участнику. */
     public function transferCaptaincy(Team $team, User $captain, int $newCaptainUserId): User
     {
         return DB::transaction(function () use ($team, $captain, $newCaptainUserId) {
@@ -354,6 +362,7 @@ class TeamMembershipService
         $this->roster->cancelForDisband($team);
     }
 
+    /** Добавляет пользователя в команду. */
     private function addMember(Team $team, User $user): TeamMember
     {
         return TeamMember::create([
@@ -364,6 +373,7 @@ class TeamMembershipService
         ]);
     }
 
+    /** Завершает членство (заполняет left_at и причину). */
     private function endMembership(TeamMember $member, MembershipEndReason $reason): void
     {
         $member->left_at = now();
@@ -389,6 +399,7 @@ class TeamMembershipService
         }
     }
 
+    /** Меняет статус заявки и запоминает, кто её рассмотрел. */
     private function setRequestStatus(JoinRequest $request, JoinRequestStatus $status, User $actor): void
     {
         $request->status = $status;
@@ -397,6 +408,7 @@ class TeamMembershipService
         $request->save();
     }
 
+    /** Проверяет, что заявка ещё на рассмотрении. */
     private function ensurePending(JoinRequest $request): void
     {
         if ($request->status !== JoinRequestStatus::Pending) {
@@ -404,6 +416,7 @@ class TeamMembershipService
         }
     }
 
+    /** Проверяет, что пользователь не состоит в другой команде. */
     private function ensureCanJoinAnyTeam(User $user): void
     {
         if ($user->isAdmin()) {
@@ -416,6 +429,7 @@ class TeamMembershipService
         }
     }
 
+    /** Проверяет, что команда не расформирована. */
     private function ensureTeamActive(Team $team): void
     {
         if ($team->isDisbanded()) {
@@ -423,6 +437,7 @@ class TeamMembershipService
         }
     }
 
+    /** Проверяет, что в команде есть место. */
     private function ensureTeamNotFull(Team $team): void
     {
         $max = (int) config('ecocity.max_team_size');

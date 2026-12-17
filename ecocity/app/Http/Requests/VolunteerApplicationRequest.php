@@ -2,15 +2,15 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\ParticipationFormat;
-use App\Enums\TimeSlot;
-use App\Enums\VolunteerApplicationStatus;
-use App\Http\Requests\Concerns\RegistrationRules;
-use App\Models\User;
-use App\Models\VolunteerApplication;
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\Validator;
+use App\Enums\ParticipationFormat; // ParticipationFormat — формат участия в заявке волонтёра: индивидуально или в составе команды
+use App\Enums\TimeSlot; // TimeSlot — удобное время участия из анкеты волонтёра (утро, день, вечер, выходные)
+use App\Enums\VolunteerApplicationStatus; // VolunteerApplicationStatus — статусы заявки волонтёра с сайта: на рассмотрении, одобрена, отклонена
+use App\Http\Requests\Concerns\RegistrationRules; // RegistrationRules — общие правила регистрации для /register, /volunteer и профиля
+use App\Models\User; // User — модель пользователя, таблица users
+use App\Models\VolunteerApplication; // VolunteerApplication — модель заявки волонтёра с сайта, таблица volunteer_applications
+use Illuminate\Foundation\Http\FormRequest; // FormRequest — базовый класс запроса с валидацией формы
+use Illuminate\Validation\Rule; // Rule — построитель правил валидации (unique, in, exists)
+use Illuminate\Validation\Validator; // Validator — объект валидатора (для дополнительных проверок)
 
 /**
  * Предварительная заявка волонтёра с публичной формы /volunteer.
@@ -18,16 +18,18 @@ use Illuminate\Validation\Validator;
  */
 class VolunteerApplicationRequest extends FormRequest
 {
-    use RegistrationRules;
+    use RegistrationRules; // трейты: RegistrationRules — общие правила полей
 
     public const EMAIL_HAS_ACCOUNT = 'email_has_account';
 
+    /** Кто может отправить эту форму (права проверяются ещё и в политиках). */
     public function authorize(): bool
     {
         // форма доступна только гостям
         return $this->user() === null;
     }
 
+    /** Подготовка данных перед проверкой (обрезка пробелов, приведение формата). */
     protected function prepareForValidation(): void
     {
         $this->normalizeEmailInput();
@@ -37,6 +39,7 @@ class VolunteerApplicationRequest extends FormRequest
         ]);
     }
 
+    /** Правила валидации полей. */
     public function rules(): array
     {
         return [
@@ -55,6 +58,7 @@ class VolunteerApplicationRequest extends FormRequest
         ];
     }
 
+    /** Русские тексты ошибок валидации. */
     public function messages(): array
     {
         return [
@@ -68,6 +72,7 @@ class VolunteerApplicationRequest extends FormRequest
         ];
     }
 
+    /** Дополнительные проверки, которые выполняются после основных правил. */
     public function after(): array
     {
         return [function (Validator $validator) {

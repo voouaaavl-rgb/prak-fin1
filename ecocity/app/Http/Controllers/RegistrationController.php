@@ -2,18 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\RegistrationStatus;
-use App\Exceptions\NotEnoughSeatsException;
-use App\Http\Requests\Events\ExcludeRegistrationRequest;
-use App\Models\Event;
-use App\Models\Registration;
-use App\Services\EventRegistrationService;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
+use App\Enums\RegistrationStatus; // RegistrationStatus — статусы регистрации команды на мероприятие: подтверждена, в листе ожидания, отменена…
+use App\Exceptions\NotEnoughSeatsException; // NotEnoughSeatsException — мест не хватает — капитану предлагается встать в лист ожидания
+use App\Http\Requests\Events\ExcludeRegistrationRequest; // ExcludeRegistrationRequest — проверка формы исключения команды (обязательна причина)
+use App\Models\Event; // Event — модель мероприятия, таблица events
+use App\Models\Registration; // Registration — модель регистрации команды на мероприятие, таблица registrations
+use App\Services\EventRegistrationService; // EventRegistrationService — регистрация команд на мероприятия
+use Illuminate\Http\RedirectResponse; // RedirectResponse — ответ-перенаправление на другую страницу
+use Illuminate\Http\Request; // Request — входящий HTTP-запрос (параметры, пользователь, сессия)
+use Illuminate\Support\Facades\Gate; // Gate — проверка прав доступа (политики)
 
+/** Регистрация команд на мероприятия и лист ожидания. */
 class RegistrationController extends Controller
 {
+    /** Капитан регистрирует команду; если мест не хватает — предлагается лист ожидания. */
     public function store(Request $request, Event $event, EventRegistrationService $service): RedirectResponse
     {
         Gate::authorize('register', $event);
@@ -31,6 +33,7 @@ class RegistrationController extends Controller
             ->with('success', __('messages.registration_created', ['team' => $registration->team->name]));
     }
 
+    /** Записывает команду в лист ожидания и показывает её позицию. */
     public function waitlist(Request $request, Event $event, EventRegistrationService $service): RedirectResponse
     {
         Gate::authorize('register', $event);
@@ -49,6 +52,7 @@ class RegistrationController extends Controller
         ]));
     }
 
+    /** Капитан отменяет регистрацию (только пока регистрация открыта). */
     public function destroy(Request $request, Registration $registration, EventRegistrationService $service): RedirectResponse
     {
         Gate::authorize('cancel', $registration);
@@ -58,6 +62,7 @@ class RegistrationController extends Controller
         return redirect()->route('events.show', $registration->event_id)->with('success', __('messages.registration_cancelled'));
     }
 
+    /** Администратор исключает команду с мероприятия с указанием причины. */
     public function exclude(ExcludeRegistrationRequest $request, Registration $registration, EventRegistrationService $service): RedirectResponse
     {
         $service->exclude($registration, $request->user(), $request->validated('reason'));

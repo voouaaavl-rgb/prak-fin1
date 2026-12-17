@@ -2,19 +2,20 @@
 
 namespace App\Models;
 
-use App\Enums\EventStatus;
-use App\Enums\RegistrationStatus;
-use App\Support\Fmt;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\DB;
+use App\Enums\EventStatus; // EventStatus — статусы мероприятия: черновик, регистрация открыта/закрыта, завершено, отменено
+use App\Enums\RegistrationStatus; // RegistrationStatus — статусы регистрации команды на мероприятие: подтверждена, в листе ожидания, отменена…
+use App\Support\Fmt; // Fmt — форматирование для шаблонов: даты в Asia/Almaty, телефоны, обрезка текста
+use Illuminate\Database\Eloquent\Builder; // Builder — построитель запросов Eloquent
+use Illuminate\Database\Eloquent\Factories\HasFactory; // HasFactory — подключает фабрику тестовых данных к модели
+use Illuminate\Database\Eloquent\Model; // Model — базовый класс моделей Eloquent (ORM)
+use Illuminate\Database\Eloquent\Relations\BelongsTo; // BelongsTo — связь «принадлежит» (внешний ключ в этой таблице)
+use Illuminate\Database\Eloquent\Relations\HasMany; // HasMany — связь «один ко многим»
+use Illuminate\Support\Facades\DB; // DB — фасад для транзакций и SQL-запросов к базе данных
 
+/** Модель мероприятия, таблица events. */
 class Event extends Model
 {
-    use HasFactory;
+    use HasFactory; // трейты: HasFactory — фабрика тестовых данных
 
     /**
      * status, cancel_reason, image, version меняются только сервисами.
@@ -38,6 +39,7 @@ class Event extends Model
         'version' => 1,
     ];
 
+    /** Приведение типов столбцов (даты, enum, JSON, булевы значения). */
     protected function casts(): array
     {
         return [
@@ -51,21 +53,25 @@ class Event extends Model
         ];
     }
 
+    /** Направление мероприятия. */
     public function direction(): BelongsTo
     {
         return $this->belongsTo(Direction::class);
     }
 
+    /** Все регистрации команд на мероприятие. */
     public function registrations(): HasMany
     {
         return $this->hasMany(Registration::class);
     }
 
+    /** Только подтверждённые регистрации. */
     public function confirmedRegistrations(): HasMany
     {
         return $this->hasMany(Registration::class)->where('status', RegistrationStatus::Confirmed->value);
     }
 
+    /** История смены статусов. */
     public function statusHistory(): HasMany
     {
         return $this->hasMany(EventStatusHistory::class);
@@ -114,6 +120,7 @@ class Event extends Model
             ->addSelect(DB::raw('COALESCE(seats.occupied, 0) AS occupied_seats'));
     }
 
+    /** Сколько мест занято (сумма людей в снимках подтверждённых регистраций). */
     public function occupiedSeats(): int
     {
         if (array_key_exists('occupied_seats', $this->attributes)) {
@@ -127,16 +134,19 @@ class Event extends Model
             ->count();
     }
 
+    /** Сколько мест свободно. */
     public function freeSeats(): int
     {
         return max(0, $this->max_participants - $this->occupiedSeats());
     }
 
+    /** Регистрация ещё не началась. */
     public function registrationNotStarted(): bool
     {
         return now()->lt($this->registration_starts_at);
     }
 
+    /** Период регистрации уже закончился. */
     public function registrationPeriodOver(): bool
     {
         return now()->gte($this->registration_ends_at);
@@ -150,11 +160,13 @@ class Event extends Model
             && ! $this->registrationPeriodOver();
     }
 
+    /** Мероприятие уже прошло. */
     public function hasEnded(): bool
     {
         return now()->gte($this->ends_at);
     }
 
+    /** Адрес изображения нужного размера (или заглушки направления). */
     public function imageUrl(string $size = 'thumb'): string
     {
         if ($this->image) {
@@ -164,11 +176,13 @@ class Event extends Model
         return $this->direction?->placeholderUrl() ?? asset('images/placeholders/park.webp');
     }
 
+    /** Короткое описание для карточки в списке. */
     public function excerpt(int $limit = 200): string
     {
         return Fmt::excerpt($this->description, $limit);
     }
 
+    /** Текст meta description для поисковых систем. */
     public function metaDescription(): string
     {
         return Fmt::excerpt($this->description, 160);

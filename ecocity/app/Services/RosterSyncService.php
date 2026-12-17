@@ -2,13 +2,13 @@
 
 namespace App\Services;
 
-use App\Enums\EventStatus;
-use App\Enums\RegistrationStatus;
-use App\Exceptions\BusinessRuleException;
-use App\Models\Event;
-use App\Models\Registration;
-use App\Models\Team;
-use Illuminate\Support\Collection;
+use App\Enums\EventStatus; // EventStatus — статусы мероприятия: черновик, регистрация открыта/закрыта, завершено, отменено
+use App\Enums\RegistrationStatus; // RegistrationStatus — статусы регистрации команды на мероприятие: подтверждена, в листе ожидания, отменена…
+use App\Exceptions\BusinessRuleException; // BusinessRuleException — операция запрещена бизнес-правилами
+use App\Models\Event; // Event — модель мероприятия, таблица events
+use App\Models\Registration; // Registration — модель регистрации команды на мероприятие, таблица registrations
+use App\Models\Team; // Team — модель команды волонтёров, таблица teams
+use Illuminate\Support\Collection; // Collection — коллекция (удобный массив с методами map, filter и т. д.)
 
 /**
  * Изменение состава зарегистрированной команды (раздел 8.4).
@@ -18,6 +18,7 @@ use Illuminate\Support\Collection;
  */
 class RosterSyncService
 {
+    /** Зависимости внедряются контейнером Laravel автоматически. */
     public function __construct(
         private WaitlistService $waitlist,
         private AuditLogger $audit,

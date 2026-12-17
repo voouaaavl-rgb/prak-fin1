@@ -2,9 +2,10 @@
 
 namespace App\Policies;
 
-use App\Models\JoinRequest;
-use App\Models\User;
+use App\Models\JoinRequest; // JoinRequest — модель заявки на вступление в команду, таблица join_requests
+use App\Models\User; // User — модель пользователя, таблица users
 
+/** Права на действия с заявками на вступление. */
 class JoinRequestPolicy
 {
     /** Отозвать можно только свою заявку */

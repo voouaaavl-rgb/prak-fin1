@@ -2,12 +2,14 @@
 
 namespace App\Policies;
 
-use App\Models\Team;
-use App\Models\User;
-use Illuminate\Auth\Access\Response;
+use App\Models\Team; // Team — модель команды волонтёров, таблица teams
+use App\Models\User; // User — модель пользователя, таблица users
+use Illuminate\Auth\Access\Response; // Response — результат проверки прав (разрешено или 404/403)
 
+/** Права на действия с командами. */
 class TeamPolicy
 {
+    /** Список команд доступен всем вошедшим пользователям. */
     public function viewAny(User $user): bool
     {
         return true;
@@ -41,21 +43,25 @@ class TeamPolicy
         return ! $team->isDisbanded() && $user->isCaptainOf($team);
     }
 
+    /** Подать заявку может пользователь без команды (не администратор). */
     public function apply(User $user, Team $team): bool
     {
         return ! $user->isAdmin() && ! $team->isDisbanded();
     }
 
+    /** Выйти может участник команды. */
     public function leave(User $user, Team $team): bool
     {
         return $user->isMemberOf($team);
     }
 
+    /** Исключать участников может капитан. */
     public function kick(User $user, Team $team): bool
     {
         return ! $team->isDisbanded() && ($user->isAdmin() || $user->isCaptainOf($team));
     }
 
+    /** Историю команды видят её участники и администратор. */
     public function viewHistory(User $user, Team $team): bool
     {
         return $user->isAdmin();

@@ -2,10 +2,10 @@
 
 namespace App\Http\Middleware;
 
-use Closure;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Symfony\Component\HttpFoundation\Response;
+use Closure; // Closure — анонимная функция
+use Illuminate\Http\Request; // Request — входящий HTTP-запрос (параметры, пользователь, сессия)
+use Illuminate\Support\Facades\Auth; // Auth — вход, выход и текущий пользователь
+use Symfony\Component\HttpFoundation\Response; // Response — HTTP-ответ
 
 /**
  * Пользователь, заблокированный во время активной сессии,
@@ -13,6 +13,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class EnsureUserIsActive
 {
+    /** Если пользователь заблокирован во время сессии — выходит из аккаунта и показывает сообщение. */
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();

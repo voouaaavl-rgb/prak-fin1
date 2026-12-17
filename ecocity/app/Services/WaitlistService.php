@@ -2,12 +2,12 @@
 
 namespace App\Services;
 
-use App\Enums\RegistrationStatus;
-use App\Models\Event;
-use App\Models\Registration;
-use App\Models\RegistrationMember;
-use App\Models\Team;
-use Illuminate\Support\Collection;
+use App\Enums\RegistrationStatus; // RegistrationStatus — статусы регистрации команды на мероприятие: подтверждена, в листе ожидания, отменена…
+use App\Models\Event; // Event — модель мероприятия, таблица events
+use App\Models\Registration; // Registration — модель регистрации команды на мероприятие, таблица registrations
+use App\Models\RegistrationMember; // RegistrationMember — модель снимка состава регистрации (кто из команды идёт на мероприятие) и отметки присутствия
+use App\Models\Team; // Team — модель команды волонтёров, таблица teams
+use Illuminate\Support\Collection; // Collection — коллекция (удобный массив с методами map, filter и т. д.)
 
 /**
  * Лист ожидания и снимок состава регистраций (разделы 8.3, 8.5).
@@ -16,6 +16,7 @@ use Illuminate\Support\Collection;
  */
 class WaitlistService
 {
+    /** Зависимости внедряются контейнером Laravel автоматически. */
     public function __construct(
         private Notifier $notifier,
         private AuditLogger $audit,

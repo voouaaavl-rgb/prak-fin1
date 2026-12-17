@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\EventStatus;
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
+use App\Enums\EventStatus; // EventStatus — статусы мероприятия: черновик, регистрация открыта/закрыта, завершено, отменено
+use Illuminate\Foundation\Http\FormRequest; // FormRequest — базовый класс запроса с валидацией формы
+use Illuminate\Validation\Rule; // Rule — построитель правил валидации (unique, in, exists)
 
 /**
  * Параметры GET-фильтров списка мероприятий.
@@ -12,11 +12,13 @@ use Illuminate\Validation\Rule;
  */
 class EventFilterRequest extends FormRequest
 {
+    /** Кто может отправить эту форму (права проверяются ещё и в политиках). */
     public function authorize(): bool
     {
         return true;
     }
 
+    /** Правила валидации полей. */
     public function rules(): array
     {
         return [

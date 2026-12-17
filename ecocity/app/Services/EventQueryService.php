@@ -2,14 +2,14 @@
 
 namespace App\Services;
 
-use App\Enums\EventStatus;
-use App\Models\Event;
-use App\Models\Registration;
-use App\Models\User;
-use App\Support\Fmt;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Collection;
+use App\Enums\EventStatus; // EventStatus — статусы мероприятия: черновик, регистрация открыта/закрыта, завершено, отменено
+use App\Models\Event; // Event — модель мероприятия, таблица events
+use App\Models\Registration; // Registration — модель регистрации команды на мероприятие, таблица registrations
+use App\Models\User; // User — модель пользователя, таблица users
+use App\Support\Fmt; // Fmt — форматирование для шаблонов: даты в Asia/Almaty, телефоны, обрезка текста
+use Illuminate\Contracts\Pagination\LengthAwarePaginator; // LengthAwarePaginator — постраничный вывод с общим числом записей
+use Illuminate\Database\Eloquent\Builder; // Builder — построитель запросов Eloquent
+use Illuminate\Support\Collection; // Collection — коллекция (удобный массив с методами map, filter и т. д.)
 
 /**
  * Выборки мероприятий для публичных страниц: фильтры, сортировка, карточки.
@@ -64,6 +64,7 @@ class EventQueryService
         }
     }
 
+    /** Применяет выбранную сортировку к запросу. */
     private function applySort(Builder $query, string $sort): void
     {
         if ($sort === 'free') {

@@ -2,6 +2,7 @@
 
 namespace App\Enums;
 
+/** Причина выхода участника из команды (сам вышел, исключён, заблокирован, команда расформирована). */
 enum MembershipEndReason: string
 {
     case Left = 'left';
@@ -10,6 +11,7 @@ enum MembershipEndReason: string
     case Blocked = 'blocked';
     case TeamDisbanded = 'team_disbanded';
 
+    /** Русское название причины для истории команды. */
     public function label(): string
     {
         return match ($this) {

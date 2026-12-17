@@ -2,29 +2,32 @@
 
 namespace App\Services;
 
-use App\Enums\JoinRequestStatus;
-use App\Enums\ParticipationFormat;
-use App\Enums\VolunteerApplicationStatus;
-use App\Exceptions\BusinessRuleException;
-use App\Mail\ApplicationRejectedMail;
-use App\Mail\TemporaryPasswordMail;
-use App\Models\JoinRequest;
-use App\Models\Team;
-use App\Models\User;
-use App\Models\VolunteerApplication;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Str;
+use App\Enums\JoinRequestStatus; // JoinRequestStatus — статусы заявки на вступление в команду: на рассмотрении, одобрена, отклонена, отозвана…
+use App\Enums\ParticipationFormat; // ParticipationFormat — формат участия в заявке волонтёра: индивидуально или в составе команды
+use App\Enums\VolunteerApplicationStatus; // VolunteerApplicationStatus — статусы заявки волонтёра с сайта: на рассмотрении, одобрена, отклонена
+use App\Exceptions\BusinessRuleException; // BusinessRuleException — операция запрещена бизнес-правилами
+use App\Mail\ApplicationRejectedMail; // ApplicationRejectedMail — письмо заявителю об отклонении заявки волонтёра
+use App\Mail\TemporaryPasswordMail; // TemporaryPasswordMail — временный пароль после одобрения заявки волонтёра
+use App\Models\JoinRequest; // JoinRequest — модель заявки на вступление в команду, таблица join_requests
+use App\Models\Team; // Team — модель команды волонтёров, таблица teams
+use App\Models\User; // User — модель пользователя, таблица users
+use App\Models\VolunteerApplication; // VolunteerApplication — модель заявки волонтёра с сайта, таблица volunteer_applications
+use Illuminate\Support\Facades\DB; // DB — фасад для транзакций и SQL-запросов к базе данных
+use Illuminate\Support\Facades\Mail; // Mail — отправка писем
+use Illuminate\Support\Facades\RateLimiter; // RateLimiter — ограничение частоты действий (попыток входа, заявок)
+use Illuminate\Support\Facades\Route; // Route — фасад для объявления маршрутов
+use Illuminate\Support\Str; // Str — помощник для строк (случайные строки, slug, обрезка текста)
 
+/** Приём и рассмотрение заявок волонтёров. */
 class VolunteerApplicationService
 {
+    /** Зависимости внедряются контейнером Laravel автоматически. */
     public function __construct(
         private Notifier $notifier,
         private AuditLogger $audit,
     ) {}
 
+    /** Ключ ограничения частоты заявок для IP-адреса. */
     public static function rateLimitKey(string $ip): string
     {
         return 'volunteer-form:'.$ip;
@@ -149,6 +152,7 @@ class VolunteerApplicationService
         });
     }
 
+    /** Проверяет, что заявка ещё не рассмотрена. */
     private function ensurePending(VolunteerApplication $application): void
     {
         if (! $application->status->canTransitionTo(VolunteerApplicationStatus::Approved)) {
@@ -179,6 +183,7 @@ class VolunteerApplicationService
         return $password;
     }
 
+    /** Учитывает заявку в ограничении частоты. */
     private function hitRateLimit(string $ip): void
     {
         RateLimiter::hit(self::rateLimitKey($ip), 3600);

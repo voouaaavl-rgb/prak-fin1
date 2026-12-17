@@ -2,9 +2,9 @@
 
 namespace App\Http\Middleware;
 
-use Closure;
-use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
+use Closure; // Closure — анонимная функция
+use Illuminate\Http\Request; // Request — входящий HTTP-запрос (параметры, пользователь, сессия)
+use Symfony\Component\HttpFoundation\Response; // Response — HTTP-ответ
 
 /**
  * Пользователь с временным паролем (из заявки волонтёра) до смены пароля
@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class RequirePasswordChange
 {
+    /** Пока пользователь не сменил временный пароль, перенаправляет его на страницу смены пароля. */
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
