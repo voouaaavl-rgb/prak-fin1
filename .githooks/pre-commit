@@ -1,0 +1,81 @@
+#!/bin/sh
+# pre-commit: проверки только индексированных (staged) файлов.
+#  - запрет .env и файлов крупнее 1 МБ
+#  - синтаксис PHP (php -l) по содержимому из индекса
+#  - отсутствие dd( / dump( / var_dump( / ray( в PHP и Blade
+#  - стиль кода: vendor/bin/pint --test
+# Работает в sh (Linux, macOS, Git Bash для Windows).
+
+ROOT=$(git rev-parse --show-toplevel) || exit 1
+APP_DIR="$ROOT/ecocity"
+PHP_BIN=${PHP_BIN:-php}
+MAX_SIZE=1048576
+FAIL=0
+LIST=$(mktemp 2>/dev/null || echo "/tmp/precommit.$$")
+PHP_FILES=$(mktemp 2>/dev/null || echo "/tmp/precommit-php.$$")
+trap 'rm -f "$LIST" "$PHP_FILES"' EXIT
+
+git diff --cached --name-only --diff-filter=ACMR > "$LIST"
+[ -s "$LIST" ] || exit 0
+
+err() {
+    printf '  \033[31m✗\033[0m %s\n' "$1" >&2
+    FAIL=1
+}
+
+while IFS= read -r file; do
+    [ -n "$file" ] || continue
+    base=$(basename "$file")
+
+    # .env и любые его копии
+    case "$base" in
+        .env.example) ;;
+        .env|.env.*|*.env) err "$file: файлы окружения .env нельзя добавлять в репозиторий" ;;
+    esac
+
+    # размер файла в индексе
+    size=$(git cat-file -s ":$file" 2>/dev/null || echo 0)
+    if [ "$size" -gt "$MAX_SIZE" ]; then
+        err "$file: файл больше 1 МБ ($size байт)"
+    fi
+
+    case "$file" in
+        *.php)
+            # синтаксис именно индексированной версии
+            out=$(git show ":$file" | "$PHP_BIN" -l 2>&1)
+            if [ $? -ne 0 ]; then
+                line=$(printf '%s\n' "$out" | sed -n 's/.* on line \([0-9][0-9]*\).*/\1/p' | head -n 1)
+                err "$file:${line:-?}: синтаксическая ошибка PHP"
+            fi
+            case "$file" in
+                ecocity/*.blade.php) ;;
+                ecocity/*) printf '%s\n' "${file#ecocity/}" >> "$PHP_FILES" ;;
+            esac
+            ;;
+    esac
+
+    case "$file" in
+        *.php)
+            # отладочные вызовы (кроме методов ->dump()/::dump())
+            git show ":$file" | grep -n -E '(^|[^A-Za-z0-9_>:$])(dd|dump|var_dump|ray)[[:space:]]*\(' | while IFS= read -r hit; do
+                printf '  \033[31m✗\033[0m %s:%s\n' "$file" "$(printf '%s' "$hit" | cut -d: -f1): отладочный вызов: $(printf '%s' "$hit" | cut -d: -f2- | sed 's/^[[:space:]]*//')" >&2
+                echo x
+            done | grep -q x && FAIL=1
+            ;;
+    esac
+done < "$LIST"
+
+# стиль кода только для индексированных PHP-файлов проекта
+if [ -s "$PHP_FILES" ] && [ -f "$APP_DIR/vendor/bin/pint" ]; then
+    # shellcheck disable=SC2046
+    if ! (cd "$APP_DIR" && "$PHP_BIN" vendor/bin/pint --test $(tr '\n' ' ' < "$PHP_FILES") >/dev/null 2>&1); then
+        (cd "$APP_DIR" && "$PHP_BIN" vendor/bin/pint --test $(tr '\n' ' ' < "$PHP_FILES") 2>&1 | grep -E '⨯|FAIL' >&2)
+        err "стиль кода не соответствует Pint (исправьте: cd ecocity && vendor/bin/pint)"
+    fi
+fi
+
+if [ "$FAIL" -ne 0 ]; then
+    echo "pre-commit: коммит отклонён" >&2
+    exit 1
+fi
+exit 0

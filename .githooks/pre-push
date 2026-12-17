@@ -1,0 +1,22 @@
+#!/bin/sh
+# pre-push: перед отправкой в develop и main запускаются все тесты.
+# Если тесты падают — push отклоняется.
+
+ROOT=$(git rev-parse --show-toplevel) || exit 1
+PHP_BIN=${PHP_BIN:-php}
+NEED_TESTS=0
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+    case "$remote_ref" in
+        refs/heads/develop|refs/heads/main) NEED_TESTS=1 ;;
+    esac
+done
+
+[ "$NEED_TESTS" -eq 1 ] || exit 0
+
+echo "pre-push: запуск php artisan test перед отправкой в develop/main..."
+if ! (cd "$ROOT/ecocity" && "$PHP_BIN" artisan test); then
+    echo "pre-push: тесты не прошли, push отклонён" >&2
+    exit 1
+fi
+exit 0
