@@ -10,11 +10,9 @@ use Carbon\CarbonImmutable;
  */
 trait RelativeDates
 {
-    protected static ?CarbonImmutable $d = null;
-
     protected function d(): CarbonImmutable
     {
-        return static::$d ??= CarbonImmutable::now('UTC');
+        return DemoClock::now();
     }
 
     protected function at(int $days, string $time): CarbonImmutable

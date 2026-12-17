@@ -189,6 +189,8 @@ table { border-collapse: collapse; width: 100%; }
 /* ---------- Основная область ---------- */
 main { flex: 1 0 auto; }
 main:focus { outline: none; }
+/* цель якорной ссылки не должна уходить под липкую шапку */
+[id] { scroll-margin-top: 96px; }
 .page { padding: 36px 0 60px; }
 .page-head { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; justify-content: space-between; margin-bottom: 24px; }
 .page-head h1 { margin: 0; }
