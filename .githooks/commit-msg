@@ -1,0 +1,59 @@
+#!/bin/sh
+# commit-msg: формат Conventional Commits из раздела 13.3 задания.
+#   <тип>(<область>): <описание>   — первая строка не длиннее 72 символов
+# Merge- и Revert-коммиты пропускаются.
+
+MSG_FILE="$1"
+PHP_BIN=${PHP_BIN:-php}
+
+FIRST=$(grep -v '^#' "$MSG_FILE" | head -n 1 | tr -d '\r')
+
+case "$FIRST" in
+    Merge\ *|Revert\ *|fixup!*|squash!*) exit 0 ;;
+esac
+
+TYPES='feat|fix|test|refactor|docs|style|perf|chore|build'
+SCOPES='auth|teams|invites|events|registrations|waitlist|notifications|audit|reports|db|site|users|volunteers|profile|attendance|security|git|deps'
+
+fail() {
+    printf '\033[31mcommit-msg:\033[0m %s\n' "$1" >&2
+    printf '  сообщение: "%s"\n' "$FIRST" >&2
+    printf '  формат:    <тип>(<область>): <описание>\n' >&2
+    printf '  типы:      %s\n' "$(echo "$TYPES" | tr '|' ' ')" >&2
+    printf '  области:   %s\n' "$(echo "$SCOPES" | tr '|' ' ')" >&2
+    exit 1
+}
+
+[ -n "$FIRST" ] || fail "пустое сообщение коммита"
+
+# длина в символах (UTF-8), а не в байтах
+LEN=$("$PHP_BIN" -r 'echo mb_strlen($argv[1], "UTF-8");' "$FIRST" 2>/dev/null)
+if [ -z "$LEN" ]; then
+    LEN=$(printf '%s' "$FIRST" | LC_ALL=C.UTF-8 wc -m | tr -d ' ')
+fi
+[ "$LEN" -le 72 ] || fail "первая строка длиннее 72 символов ($LEN)"
+
+printf '%s\n' "$FIRST" | grep -Eq "^($TYPES)(\(($SCOPES)\))?!?: [^ ]" \
+    || fail "сообщение не соответствует Conventional Commits"
+
+case "$FIRST" in
+    *.) fail "описание не должно заканчиваться точкой" ;;
+esac
+
+# запрещённые «пустые» описания
+DESC=$(printf '%s\n' "$FIRST" | sed -E 's/^[a-z]+(\([a-z]+\))?!?: //' | tr '[:upper:]' '[:lower:]')
+for bad in fix update wip 123 правки final final2 fixes changes изменения; do
+    if [ "$DESC" = "$bad" ]; then
+        fail "запрещённое описание «$DESC»: опишите, что и зачем изменено"
+    fi
+done
+
+# fix обязан ссылаться на коммит, в котором появилась ошибка
+case "$FIRST" in
+    fix*)
+        grep -Eq '^Fixes: [0-9a-f]{7,40}' "$MSG_FILE" \
+            || fail "для fix в теле нужна строка «Fixes: <хеш коммита с ошибкой>»"
+        ;;
+esac
+
+exit 0
