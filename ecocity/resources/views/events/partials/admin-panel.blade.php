@@ -29,7 +29,7 @@
                         <th scope="col">Чел.</th>
                         <th scope="col">Состав регистрации</th>
                         <th scope="col">Даты</th>
-                        @includeWhen(View::exists('events.partials.exclude-form'), 'events.partials.exclude-head')
+                        @include('events.partials.exclude-head')
                     </tr>
                     </thead>
                     <tbody>
@@ -50,12 +50,15 @@
                                 @if ($registration->confirmed_at)<br>Подтверждена {{ Fmt::dt($registration->confirmed_at) }}@endif
                                 @if ($registration->ended_at)<br>Завершена {{ Fmt::dt($registration->ended_at) }}@endif
                             </td>
-                            @includeWhen(View::exists('events.partials.exclude-form'), 'events.partials.exclude-form')
+                            @include('events.partials.exclude-form')
                         </tr>
                     @endforeach
                     </tbody>
                 </table>
             </div>
+            @error('reason')
+                <p class="error" role="alert">{{ $message }}</p>
+            @enderror
         @endif
     </section>
 

@@ -44,13 +44,27 @@ class EventController extends Controller
         ]);
 
         $active = $event->registrations;
-        $isAdmin = (bool) $request->user()?->isAdmin();
+        $user = $request->user();
+        $isAdmin = (bool) $user?->isAdmin();
+        $waitlist = $active->where('status', RegistrationStatus::Waitlisted)->values();
+
+        // участие текущего пользователя: его команда и её регистрация
+        $membership = $isAdmin ? null : $user?->membership()->with('team')->first();
+        $teamRegistration = $membership ? $active->firstWhere('team_id', $membership->team_id) : null;
 
         return view('events.show', [
             'event' => $event,
             'occupied' => $event->occupiedSeats(),
             'confirmed' => $active->where('status', RegistrationStatus::Confirmed),
-            'waitlist' => $active->where('status', RegistrationStatus::Waitlisted)->values(),
+            'waitlist' => $waitlist,
+            'participation' => [
+                'membership' => $membership,
+                'registration' => $teamRegistration,
+                'position' => $teamRegistration ? ($waitlist->search(fn ($r) => $r->id === $teamRegistration->id) + 1) : null,
+                'inSnapshot' => $teamRegistration?->status === RegistrationStatus::Confirmed
+                    && $teamRegistration->members()->where('user_id', $user->id)->exists(),
+                'teamSize' => $membership ? $membership->team->members()->count() : 0,
+            ],
             'admin' => $isAdmin ? [
                 'transitions' => $statuses->availableTransitions($event),
                 'registrations' => $event->registrations()

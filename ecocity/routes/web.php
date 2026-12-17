@@ -11,6 +11,7 @@ use App\Http\Controllers\JoinRequestController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\UserController;
@@ -79,6 +80,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/teams/{team}/invites', [InviteController::class, 'store'])->name('invites.store');
     Route::delete('/invites/{invite}', [InviteController::class, 'destroy'])->name('invites.destroy');
     Route::post('/invite/{token}', [InviteController::class, 'accept'])->name('invites.accept');
+
+    Route::post('/events/{event}/registrations', [RegistrationController::class, 'store'])->whereNumber('event')->name('registrations.store');
+    Route::post('/events/{event}/waitlist', [RegistrationController::class, 'waitlist'])->whereNumber('event')->name('registrations.waitlist');
+    Route::delete('/registrations/{registration}', [RegistrationController::class, 'destroy'])->name('registrations.destroy');
+    Route::post('/registrations/{registration}/exclude', [RegistrationController::class, 'exclude'])->name('registrations.exclude');
 });
 
 // страница приглашения доступна и гостю
