@@ -1,3 +1,4 @@
+{{-- Форма отметки присутствия участников (только для завершённого мероприятия и в течение срока). --}}
 @if ($event->status === App\Enums\EventStatus::Completed)
     @php($editable = app(App\Services\AttendanceService::class)->isEditable($event))
     <section class="card" aria-labelledby="attendance-title">
