@@ -2,13 +2,13 @@
 
 namespace Database\Seeders;
 
-use App\Enums\EventStatus;
-use App\Enums\RegistrationStatus;
-use App\Models\Direction;
-use Carbon\CarbonImmutable;
-use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
+use App\Enums\EventStatus; // EventStatus — статусы мероприятия: черновик, регистрация открыта/закрыта, завершено, отменено
+use App\Enums\RegistrationStatus; // RegistrationStatus — статусы регистрации команды на мероприятие: подтверждена, в листе ожидания, отменена…
+use App\Models\Direction; // Direction — модель направления деятельности (озеленение, уборка парков и т. п.), таблица directions
+use Carbon\CarbonImmutable; // CarbonImmutable — неизменяемая дата/время
+use Illuminate\Database\Seeder; // Seeder — базовый класс для заполнения базы данными
+use Illuminate\Support\Facades\DB; // DB — фасад для транзакций и SQL-запросов к базе данных
+use Illuminate\Support\Facades\Hash; // Hash — хеширование и проверка паролей (bcrypt)
 
 /**
  * Данные для проверки производительности (не вызывается по умолчанию):
@@ -27,6 +27,7 @@ class LoadTestSeeder extends Seeder
 
     private const EVENTS = 200;
 
+    /** Создаёт большой объём данных для проверки производительности (вставка пачками в одной транзакции). */
     public function run(): void
     {
         $now = CarbonImmutable::now('UTC')->startOfMinute();

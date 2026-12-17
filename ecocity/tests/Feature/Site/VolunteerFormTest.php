@@ -2,24 +2,27 @@
 
 namespace Tests\Feature\Site;
 
-use App\Models\Direction;
-use App\Models\User;
-use App\Models\VolunteerApplication;
-use Database\Seeders\DirectionSeeder;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use PHPUnit\Framework\Attributes\TestDox;
-use Tests\TestCase;
+use App\Models\Direction; // Direction — модель направления деятельности (озеленение, уборка парков и т. п.), таблица directions
+use App\Models\User; // User — модель пользователя, таблица users
+use App\Models\VolunteerApplication; // VolunteerApplication — модель заявки волонтёра с сайта, таблица volunteer_applications
+use Database\Seeders\DirectionSeeder; // DirectionSeeder — справочник направлений деятельности
+use Illuminate\Foundation\Testing\RefreshDatabase; // RefreshDatabase — пересоздаёт тестовую базу и откатывает изменения после каждого теста
+use PHPUnit\Framework\Attributes\TestDox; // TestDox — атрибут с понятным описанием теста
+use Tests\TestCase; // TestCase — базовый класс тестов проекта
 
+/** Тесты формы волонтёра. */
 class VolunteerFormTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase; // трейты: RefreshDatabase — чистая база для каждого теста
 
+    /** Перед каждым тестом: заполнение тестовой базы демонстрационными данными. */
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed(DirectionSeeder::class);
     }
 
+    /** Корректные данные формы для теста. */
     private function payload(array $override = []): array
     {
         return array_merge([
@@ -35,6 +38,7 @@ class VolunteerFormTest extends TestCase
         ], $override);
     }
 
+    /** Тест: Заявка сохраняется, при индивидуальном формате название команды не сохраняется */
     #[TestDox('Заявка сохраняется, при индивидуальном формате название команды не сохраняется')]
     public function test_application_is_created(): void
     {
@@ -53,6 +57,7 @@ class VolunteerFormTest extends TestCase
         $this->get('/volunteer/thanks')->assertSee('Заявка №'.$application->id);
     }
 
+    /** Тест: Имя из одного слова и пустые флажки отклоняются, значения формы сохраняются */
     #[TestDox('Имя из одного слова и пустые флажки отклоняются, значения формы сохраняются')]
     public function test_validation_keeps_input(): void
     {
@@ -68,6 +73,7 @@ class VolunteerFormTest extends TestCase
         $this->assertSame(0, VolunteerApplication::count());
     }
 
+    /** Тест: Email существующего пользователя — заявка не создаётся, есть ссылка на вход */
     #[TestDox('Email существующего пользователя — заявка не создаётся, есть ссылка на вход')]
     public function test_existing_user_email(): void
     {
@@ -80,6 +86,7 @@ class VolunteerFormTest extends TestCase
         $this->assertSame(0, VolunteerApplication::count());
     }
 
+    /** Тест: Повторная заявка с тем же email, пока первая на рассмотрении, не создаётся */
     #[TestDox('Повторная заявка с тем же email, пока первая на рассмотрении, не создаётся')]
     public function test_pending_application_exists(): void
     {
@@ -90,6 +97,7 @@ class VolunteerFormTest extends TestCase
         $this->assertSame(1, VolunteerApplication::count());
     }
 
+    /** Тест: Больше volunteer_form_rate_limit заявок в час с одного IP — 429 */
     #[TestDox('Больше volunteer_form_rate_limit заявок в час с одного IP — 429')]
     public function test_rate_limit(): void
     {
@@ -102,6 +110,7 @@ class VolunteerFormTest extends TestCase
         $this->assertSame(2, VolunteerApplication::count());
     }
 
+    /** Тест: Заполненное поле-ловушка: «успех», но ничего не сохраняется */
     #[TestDox('Заполненное поле-ловушка: «успех», но ничего не сохраняется')]
     public function test_honeypot(): void
     {
@@ -111,6 +120,7 @@ class VolunteerFormTest extends TestCase
         $this->assertSame(0, VolunteerApplication::count());
     }
 
+    /** Тест: Авторизованный пользователь видит сообщение вместо формы */
     #[TestDox('Авторизованный пользователь видит сообщение вместо формы')]
     public function test_authenticated_user_sees_no_form(): void
     {

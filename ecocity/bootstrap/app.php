@@ -1,14 +1,14 @@
 <?php
 
-use App\Exceptions\BusinessRuleException;
-use App\Http\Middleware\EnsureUserIsActive;
-use App\Http\Middleware\RequirePasswordChange;
-use App\Http\Middleware\SecurityHeaders;
-use Illuminate\Foundation\Application;
-use Illuminate\Foundation\Configuration\Exceptions;
-use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Http\Request;
-use Illuminate\Session\Middleware\AuthenticateSession;
+use App\Exceptions\BusinessRuleException; // BusinessRuleException — операция запрещена бизнес-правилами
+use App\Http\Middleware\EnsureUserIsActive; // EnsureUserIsActive — пользователь, заблокированный во время активной сессии, принудительно выходит из системы при…
+use App\Http\Middleware\RequirePasswordChange; // RequirePasswordChange — пользователь с временным паролем (из заявки волонтёра) до смены пароля может открыть только…
+use App\Http\Middleware\SecurityHeaders; // SecurityHeaders — заголовки безопасности для всех ответов
+use Illuminate\Foundation\Application; // Application — само приложение Laravel
+use Illuminate\Foundation\Configuration\Exceptions; // Exceptions — настройка обработки исключений
+use Illuminate\Foundation\Configuration\Middleware; // Middleware — настройка посредников (middleware)
+use Illuminate\Http\Request; // Request — входящий HTTP-запрос (параметры, пользователь, сессия)
+use Illuminate\Session\Middleware\AuthenticateSession; // AuthenticateSession — завершает сессию, если пароль сменили на другом устройстве
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(

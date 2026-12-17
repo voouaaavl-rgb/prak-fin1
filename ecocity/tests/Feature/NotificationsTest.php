@@ -2,29 +2,33 @@
 
 namespace Tests\Feature;
 
-use App\Models\Team;
-use App\Models\User;
-use App\Services\Notifier;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
-use PHPUnit\Framework\Attributes\TestDox;
-use Tests\TestCase;
+use App\Models\Team; // Team — модель команды волонтёров, таблица teams
+use App\Models\User; // User — модель пользователя, таблица users
+use App\Services\Notifier; // Notifier — внутренние уведомления
+use Illuminate\Foundation\Testing\RefreshDatabase; // RefreshDatabase — пересоздаёт тестовую базу и откатывает изменения после каждого теста
+use Illuminate\Support\Facades\DB; // DB — фасад для транзакций и SQL-запросов к базе данных
+use PHPUnit\Framework\Attributes\TestDox; // TestDox — атрибут с понятным описанием теста
+use Tests\TestCase; // TestCase — базовый класс тестов проекта
 
+/** Тесты уведомлений. */
 class NotificationsTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase; // трейты: RefreshDatabase — чистая база для каждого теста
 
+    /** Перед каждым тестом: заполнение тестовой базы демонстрационными данными. */
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed();
     }
 
+    /** Пользователь по номеру (user01 … user30). */
     private function user(int $n): User
     {
         return User::where('email', sprintf('user%02d@ecocity.wsk', $n))->firstOrFail();
     }
 
+    /** Тест: Счётчик непрочитанных в шапке и отметка одного и всех уведомлений */
     #[TestDox('Счётчик непрочитанных в шапке и отметка одного и всех уведомлений')]
     public function test_mark_read(): void
     {
@@ -39,6 +43,7 @@ class NotificationsTest extends TestCase
         $this->assertSame(0, $user->unreadNotifications()->count());
     }
 
+    /** Тест: Попытка отметить чужое уведомление — 404 */
     #[TestDox('Попытка отметить чужое уведомление — 404')]
     public function test_foreign_notification_404(): void
     {
@@ -48,6 +53,7 @@ class NotificationsTest extends TestCase
         $this->assertNull($foreign->fresh()->read_at);
     }
 
+    /** Тест: При откате транзакции уведомления не появляются */
     #[TestDox('При откате транзакции уведомления не появляются')]
     public function test_no_notification_on_rollback(): void
     {
@@ -68,6 +74,7 @@ class NotificationsTest extends TestCase
         $this->assertSame($before + 1, $user->notifications()->count());
     }
 
+    /** Тест: Новая заявка в команду — уведомление капитану */
     #[TestDox('Новая заявка в команду — уведомление капитану')]
     public function test_new_join_request_notifies_captain(): void
     {

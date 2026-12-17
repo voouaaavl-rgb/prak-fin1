@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Event;
-use Illuminate\Http\Response;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Route;
+use App\Models\Event; // Event — модель мероприятия, таблица events
+use Illuminate\Http\Response; // Response — HTTP-ответ
+use Illuminate\Support\Carbon; // Carbon — дата и время
+use Illuminate\Support\Facades\Route; // Route — фасад для объявления маршрутов
 
+/** Служебные файлы для поисковых систем. */
 class SeoController extends Controller
 {
     /** Закрытые разделы, которые не индексируются */
@@ -15,6 +16,7 @@ class SeoController extends Controller
         '/reports', '/audit', '/events/new', '/login', '/register', '/volunteer/thanks',
     ];
 
+    /** Карта сайта sitemap.xml с публичными страницами и мероприятиями. */
     public function sitemap(): Response
     {
         $events = Event::published()->orderBy('id')->get(['id', 'updated_at']);
@@ -38,6 +40,7 @@ class SeoController extends Controller
             ->header('Content-Type', 'application/xml; charset=UTF-8');
     }
 
+    /** Файл robots.txt. */
     public function robots(): Response
     {
         $lines = ['User-agent: *'];
@@ -50,6 +53,7 @@ class SeoController extends Controller
         return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 
+    /** Дата изменения файла шаблона — используется как lastmod в карте сайта. */
     private function viewModified(string $view): Carbon
     {
         $path = resource_path('views/'.$view.'.blade.php');

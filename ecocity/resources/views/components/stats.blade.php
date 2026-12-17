@@ -1,3 +1,4 @@
+{{-- Компонент: блок «EcoCity в цифрах» (данные из App\View\Components\Stats). --}}
 <section class="section section-mint" aria-labelledby="stats-title">
     <div class="container">
         <div class="section-head">

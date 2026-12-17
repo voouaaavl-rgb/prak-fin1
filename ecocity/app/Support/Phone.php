@@ -8,6 +8,7 @@ namespace App\Support;
  */
 class Phone
 {
+    /** Приводит телефон к виду +7XXXXXXXXXX или возвращает null. */
     public static function normalize(?string $raw): ?string
     {
         if ($raw === null) {

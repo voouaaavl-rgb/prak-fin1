@@ -2,16 +2,17 @@
 
 namespace App\Support;
 
-use Carbon\CarbonImmutable;
-use DateTimeInterface;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Str;
+use Carbon\CarbonImmutable; // CarbonImmutable — неизменяемая дата/время
+use DateTimeInterface; // DateTimeInterface — любая дата/время PHP
+use Illuminate\Support\Carbon; // Carbon — дата и время
+use Illuminate\Support\Str; // Str — помощник для строк (случайные строки, slug, обрезка текста)
 
 /**
  * Форматирование для шаблонов: даты в Asia/Almaty, телефоны, обрезка текста.
  */
 class Fmt
 {
+    /** Часовой пояс отображения (Asia/Almaty). */
     public static function tz(): string
     {
         return config('ecocity.display_timezone');
@@ -27,6 +28,7 @@ class Fmt
         return Carbon::instance($value)->copy()->setTimezone(self::tz())->format('d.m.Y H:i');
     }
 
+    /** Дата в формате ДД.ММ.ГГГГ в часовом поясе отображения. */
     public static function date(?DateTimeInterface $value): string
     {
         if ($value === null) {
@@ -36,6 +38,7 @@ class Fmt
         return Carbon::instance($value)->copy()->setTimezone(self::tz())->format('d.m.Y');
     }
 
+    /** Время ЧЧ:ММ в часовом поясе отображения. */
     public static function time(?DateTimeInterface $value): string
     {
         return $value === null ? '' : Carbon::instance($value)->copy()->setTimezone(self::tz())->format('H:i');
@@ -57,6 +60,7 @@ class Fmt
         return CarbonImmutable::parse($value, self::tz())->utc();
     }
 
+    /** Телефон в виде +7 (XXX) XXX-XX-XX. */
     public static function phone(?string $phone): string
     {
         return Phone::format($phone);
@@ -106,6 +110,7 @@ class Fmt
         return $many;
     }
 
+    /** Инициалы для аватара (первые буквы имени и фамилии). */
     public static function initials(string $name): string
     {
         $parts = preg_split('/\s+/u', trim($name));

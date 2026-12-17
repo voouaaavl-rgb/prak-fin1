@@ -2,12 +2,14 @@
 
 namespace App\Enums;
 
+/** Удобное время участия из анкеты волонтёра (утро, день, вечер, выходные). */
 enum TimeSlot: string
 {
     case WeekdayMorning = 'weekday_morning';
     case WeekdayEvening = 'weekday_evening';
     case Weekend = 'weekend';
 
+    /** Русское название промежутка времени. */
     public function label(): string
     {
         return match ($this) {

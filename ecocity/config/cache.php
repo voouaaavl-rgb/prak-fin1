@@ -1,17 +1,15 @@
 <?php
 
-use Illuminate\Support\Str;
+use Illuminate\Support\Str; // Str — помощник для строк (случайные строки, slug, обрезка текста)
 
 return [
 
     /*
     |--------------------------------------------------------------------------
-    | Default Cache Store
+    | Хранилище кэша по умолчанию
     |--------------------------------------------------------------------------
     |
-    | This option controls the default cache store that will be used by the
-    | framework. This connection is utilized if another isn't explicitly
-    | specified when running a cache operation inside the application.
+    | В проекте кэш хранится в базе данных (CACHE_STORE=database).
     |
     */
 
@@ -19,15 +17,10 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Cache Stores
+    | Хранилища кэша
     |--------------------------------------------------------------------------
     |
-    | Here you may define all of the cache "stores" for your application as
-    | well as their drivers. You may even define multiple stores for the
-    | same cache driver to group types of items stored in your caches.
-    |
-    | Supported drivers: "array", "database", "file", "memcached",
-    |                    "redis", "dynamodb", "octane", "null"
+    | Список доступных хранилищ кэша и их настройки.
     |
     */
 
@@ -94,12 +87,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Cache Key Prefix
+    | Префикс ключей кэша
     |--------------------------------------------------------------------------
     |
-    | When utilizing the APC, database, memcached, Redis, and DynamoDB cache
-    | stores, there might be other applications using the same cache. For
-    | that reason, you may prefix every cache key to avoid collisions.
+    | Префикс добавляется ко всем ключам, чтобы разные приложения
+    | на одном сервере кэша не пересекались.
     |
     */
 

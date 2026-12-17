@@ -2,15 +2,18 @@
 
 namespace App\Http\Requests\Teams;
 
-use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Foundation\Http\FormRequest; // FormRequest — базовый класс запроса с валидацией формы
 
+/** Проверка передачи капитанства: выбранный участник и текущий пароль. */
 class TransferCaptaincyRequest extends FormRequest
 {
+    /** Кто может отправить эту форму (права проверяются ещё и в политиках). */
     public function authorize(): bool
     {
         return $this->user()->can('manage', $this->route('team'));
     }
 
+    /** Правила валидации полей. */
     public function rules(): array
     {
         return [
@@ -20,6 +23,7 @@ class TransferCaptaincyRequest extends FormRequest
         ];
     }
 
+    /** Русские тексты ошибок валидации. */
     public function messages(): array
     {
         return [
@@ -28,6 +32,7 @@ class TransferCaptaincyRequest extends FormRequest
         ];
     }
 
+    /** Русские названия полей для сообщений об ошибках. */
     public function attributes(): array
     {
         return ['user_id' => 'Новый капитан', 'password' => 'Ваш пароль'];

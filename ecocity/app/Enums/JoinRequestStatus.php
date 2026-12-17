@@ -2,6 +2,7 @@
 
 namespace App\Enums;
 
+/** Статусы заявки на вступление в команду: на рассмотрении, одобрена, отклонена, отозвана, аннулирована. */
 enum JoinRequestStatus: string
 {
     case Pending = 'pending';
@@ -10,6 +11,7 @@ enum JoinRequestStatus: string
     case Withdrawn = 'withdrawn';
     case Annulled = 'annulled';
 
+    /** Русское название статуса заявки. */
     public function label(): string
     {
         return match ($this) {
@@ -29,11 +31,13 @@ enum JoinRequestStatus: string
             : [];
     }
 
+    /** Можно ли перевести заявку в указанный статус (рассмотреть можно только заявку «на рассмотрении»). */
     public function canTransitionTo(self $to): bool
     {
         return in_array($to, $this->allowedTransitions(), true);
     }
 
+    /** CSS-модификатор цветной метки статуса на странице. */
     public function badge(): string
     {
         return match ($this) {

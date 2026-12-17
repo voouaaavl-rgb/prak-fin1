@@ -1,3 +1,4 @@
+{{-- Кнопки администратора на странице мероприятия: «Редактировать», «Удалить» (только черновик). --}}
 @can('update', $event)
     <div class="btn-row">
         <a class="btn btn-outline" href="{{ route('events.edit', $event) }}">Редактировать</a>

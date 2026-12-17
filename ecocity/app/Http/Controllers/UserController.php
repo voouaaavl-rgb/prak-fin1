@@ -2,19 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\Users\BlockUserRequest;
-use App\Http\Requests\Users\UserIndexRequest;
-use App\Models\User;
-use App\Services\UserAdminService;
-use App\Support\Fmt;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Http\Requests\Users\BlockUserRequest; // BlockUserRequest — проверка формы блокировки пользователя (причина не короче 5 символов)
+use App\Http\Requests\Users\UserIndexRequest; // UserIndexRequest — проверка фильтров списка пользователей
+use App\Models\User; // User — модель пользователя, таблица users
+use App\Services\UserAdminService; // UserAdminService — поиск, экспорт, блокировка и разблокировка пользователей
+use App\Support\Fmt; // Fmt — форматирование для шаблонов: даты в Asia/Almaty, телефоны, обрезка текста
+use Illuminate\Http\RedirectResponse; // RedirectResponse — ответ-перенаправление на другую страницу
+use Illuminate\Http\Request; // Request — входящий HTTP-запрос (параметры, пользователь, сессия)
+use Illuminate\Support\Facades\Gate; // Gate — проверка прав доступа (политики)
+use Illuminate\View\View; // View — ответ в виде Blade-шаблона
+use Symfony\Component\HttpFoundation\StreamedResponse; // StreamedResponse — ответ, который отдаётся по частям (выгрузка CSV)
 
+/** Управление пользователями (администратор). */
 class UserController extends Controller
 {
+    /** Список пользователей с поиском, фильтрами и сортировкой. */
     public function index(UserIndexRequest $request, UserAdminService $service): View
     {
         return view('users.index', [
@@ -54,6 +56,7 @@ class UserController extends Controller
         ]);
     }
 
+    /** Блокирует пользователя: исключает из команды и завершает его сессии. */
     public function block(BlockUserRequest $request, User $user, UserAdminService $service): RedirectResponse
     {
         $service->block($user, $request->user(), $request->validated('reason'));
@@ -61,6 +64,7 @@ class UserController extends Controller
         return back()->with('success', __('messages.user_blocked_done', ['user' => $user->name]));
     }
 
+    /** Снимает блокировку. */
     public function unblock(Request $request, User $user, UserAdminService $service): RedirectResponse
     {
         Gate::authorize('admin');

@@ -2,11 +2,11 @@
 
 namespace App\Console\Commands;
 
-use App\Enums\EventStatus;
-use App\Exceptions\BusinessRuleException;
-use App\Models\Event;
-use App\Services\EventStatusService;
-use Illuminate\Console\Command;
+use App\Enums\EventStatus; // EventStatus — статусы мероприятия: черновик, регистрация открыта/закрыта, завершено, отменено
+use App\Exceptions\BusinessRuleException; // BusinessRuleException — операция запрещена бизнес-правилами
+use App\Models\Event; // Event — модель мероприятия, таблица events
+use App\Services\EventStatusService; // EventStatusService — жизненный цикл мероприятия
+use Illuminate\Console\Command; // Command — базовый класс консольной команды artisan
 
 /**
  * Автоматическое закрытие регистрации по окончании периода.
@@ -18,6 +18,10 @@ class CloseRegistrations extends Command
 
     protected $description = 'Закрыть регистрацию на мероприятия, у которых истёк период регистрации';
 
+    /**
+     * Точка входа команды: закрывает регистрацию у всех мероприятий, у которых истёк период,
+     * и выводит число обработанных мероприятий. Повторный запуск ничего не меняет.
+     */
     public function handle(EventStatusService $statuses): int
     {
         $processed = 0;

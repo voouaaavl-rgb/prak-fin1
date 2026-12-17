@@ -1,3 +1,4 @@
+{{-- Подвал сайта: контакты и ссылки. --}}
 <footer class="site-footer">
     <div class="container">
         <div class="footer-grid">

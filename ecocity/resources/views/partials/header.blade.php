@@ -1,3 +1,4 @@
+{{-- Шапка сайта с логотипом и меню (пункты зависят от роли пользователя). --}}
 <header class="site-header">
     <div class="container">
         <a class="logo" href="{{ route('home') }}">

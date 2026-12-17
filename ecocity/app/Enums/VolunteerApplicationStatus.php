@@ -2,12 +2,14 @@
 
 namespace App\Enums;
 
+/** Статусы заявки волонтёра с сайта: на рассмотрении, одобрена, отклонена. */
 enum VolunteerApplicationStatus: string
 {
     case Pending = 'pending';
     case Approved = 'approved';
     case Rejected = 'rejected';
 
+    /** Русское название статуса заявки волонтёра. */
     public function label(): string
     {
         return match ($this) {
@@ -23,11 +25,13 @@ enum VolunteerApplicationStatus: string
         return $this === self::Pending ? [self::Approved, self::Rejected] : [];
     }
 
+    /** Можно ли перевести заявку в указанный статус (повторное рассмотрение запрещено). */
     public function canTransitionTo(self $to): bool
     {
         return in_array($to, $this->allowedTransitions(), true);
     }
 
+    /** CSS-модификатор цветной метки статуса. */
     public function badge(): string
     {
         return match ($this) {

@@ -2,17 +2,19 @@
 
 namespace App\Services;
 
-use App\Enums\EventStatus;
-use App\Enums\RegistrationStatus;
-use App\Models\RegistrationMember;
-use App\Models\User;
-use App\Models\VolunteerApplication;
-use App\Support\Phone;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
+use App\Enums\EventStatus; // EventStatus — статусы мероприятия: черновик, регистрация открыта/закрыта, завершено, отменено
+use App\Enums\RegistrationStatus; // RegistrationStatus — статусы регистрации команды на мероприятие: подтверждена, в листе ожидания, отменена…
+use App\Models\RegistrationMember; // RegistrationMember — модель снимка состава регистрации (кто из команды идёт на мероприятие) и отметки присутствия
+use App\Models\User; // User — модель пользователя, таблица users
+use App\Models\VolunteerApplication; // VolunteerApplication — модель заявки волонтёра с сайта, таблица volunteer_applications
+use App\Support\Phone; // Phone — нормализация телефонов Казахстана/России к виду +7XXXXXXXXXX
+use Illuminate\Support\Collection; // Collection — коллекция (удобный массив с методами map, filter и т. д.)
+use Illuminate\Support\Facades\DB; // DB — фасад для транзакций и SQL-запросов к базе данных
 
+/** Изменение профиля пользователя. */
 class ProfileService
 {
+    /** Зависимости внедряются контейнером Laravel автоматически. */
     public function __construct(private AuditLogger $audit) {}
 
     /**
@@ -45,6 +47,7 @@ class ProfileService
         return ['upcoming' => $upcoming, 'history' => $history];
     }
 
+    /** Анкета волонтёра, из которой был создан пользователь (для показа в профиле). */
     public function volunteerPreferences(User $user): ?VolunteerApplication
     {
         return VolunteerApplication::with('direction')

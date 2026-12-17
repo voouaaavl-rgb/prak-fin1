@@ -2,24 +2,26 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\JoinRequestStatus;
-use App\Enums\RegistrationStatus;
-use App\Http\Requests\Teams\TeamIndexRequest;
-use App\Http\Requests\Teams\TeamRequest;
-use App\Http\Requests\Teams\TransferCaptaincyRequest;
-use App\Models\JoinRequest;
-use App\Models\Team;
-use App\Models\TeamMember;
-use App\Services\TeamMembershipService;
-use App\Services\TeamQueryService;
-use App\Support\Fmt;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
+use App\Enums\JoinRequestStatus; // JoinRequestStatus — статусы заявки на вступление в команду: на рассмотрении, одобрена, отклонена, отозвана…
+use App\Enums\RegistrationStatus; // RegistrationStatus — статусы регистрации команды на мероприятие: подтверждена, в листе ожидания, отменена…
+use App\Http\Requests\Teams\TeamIndexRequest; // TeamIndexRequest — проверка фильтров списка команд
+use App\Http\Requests\Teams\TeamRequest; // TeamRequest — проверка формы создания и редактирования команды
+use App\Http\Requests\Teams\TransferCaptaincyRequest; // TransferCaptaincyRequest — проверка передачи капитанства: выбранный участник и текущий пароль
+use App\Models\JoinRequest; // JoinRequest — модель заявки на вступление в команду, таблица join_requests
+use App\Models\Team; // Team — модель команды волонтёров, таблица teams
+use App\Models\TeamMember; // TeamMember — модель членства пользователя в команде, таблица team_members
+use App\Services\TeamMembershipService; // TeamMembershipService — бизнес-логика команд: создание, заявки, вступление, выход, исключение, передача капитанства…
+use App\Services\TeamQueryService; // TeamQueryService — выборка команд для списка: поиск, фильтры, количество участников
+use App\Support\Fmt; // Fmt — форматирование для шаблонов: даты в Asia/Almaty, телефоны, обрезка текста
+use Illuminate\Http\RedirectResponse; // RedirectResponse — ответ-перенаправление на другую страницу
+use Illuminate\Http\Request; // Request — входящий HTTP-запрос (параметры, пользователь, сессия)
+use Illuminate\Support\Facades\Gate; // Gate — проверка прав доступа (политики)
+use Illuminate\View\View; // View — ответ в виде Blade-шаблона
 
+/** Команды: список, создание, просмотр, редактирование, выход, исключение, передача капитанства. */
 class TeamController extends Controller
 {
+    /** Список команд с поиском и фильтрами. */
     public function index(TeamIndexRequest $request, TeamQueryService $query): View
     {
         Gate::authorize('viewAny', Team::class);
@@ -31,6 +33,7 @@ class TeamController extends Controller
         ]);
     }
 
+    /** Форма создания команды. */
     public function create(Request $request): View|RedirectResponse
     {
         Gate::authorize('create', Team::class);
@@ -43,6 +46,7 @@ class TeamController extends Controller
         return view('teams.form', ['team' => null]);
     }
 
+    /** Создаёт команду, создатель становится капитаном. */
     public function store(TeamRequest $request, TeamMembershipService $service): RedirectResponse
     {
         $team = $service->createTeam($request->user(), $request->validated('name'), $request->validated('description'));
@@ -50,6 +54,7 @@ class TeamController extends Controller
         return redirect()->route('teams.show', $team)->with('success', __('messages.team_created', ['team' => $team->name]));
     }
 
+    /** Страница команды: участники, заявки, приглашения, регистрации. */
     public function show(Request $request, Team $team): View
     {
         Gate::authorize('view', $team);
@@ -96,6 +101,7 @@ class TeamController extends Controller
         ]);
     }
 
+    /** Форма редактирования команды (капитан). */
     public function edit(Team $team): View
     {
         Gate::authorize('update', $team);
@@ -103,6 +109,7 @@ class TeamController extends Controller
         return view('teams.form', ['team' => $team]);
     }
 
+    /** Сохраняет название и описание команды. */
     public function update(TeamRequest $request, Team $team, TeamMembershipService $service): RedirectResponse
     {
         $service->updateTeam($team, $request->validated('name'), $request->validated('description'));
@@ -110,6 +117,7 @@ class TeamController extends Controller
         return redirect()->route('teams.show', $team)->with('success', __('messages.team_updated'));
     }
 
+    /** Выход из команды (единственный участник — команда расформировывается). */
     public function leave(Request $request, Team $team, TeamMembershipService $service): RedirectResponse
     {
         Gate::authorize('leave', $team);
@@ -121,6 +129,7 @@ class TeamController extends Controller
             : __('messages.left_team', ['team' => $team->name]));
     }
 
+    /** Капитан исключает участника. */
     public function kick(Request $request, Team $team, TeamMember $member, TeamMembershipService $service): RedirectResponse
     {
         Gate::authorize('kick', $team);
@@ -130,6 +139,7 @@ class TeamController extends Controller
         return redirect()->route('teams.show', $team)->with('success', __('messages.member_kicked', ['user' => $member->user->name]));
     }
 
+    /** Передача прав капитана другому участнику (с подтверждением паролем). */
     public function transfer(TransferCaptaincyRequest $request, Team $team, TeamMembershipService $service): RedirectResponse
     {
         $newCaptain = $service->transferCaptaincy($team, $request->user(), (int) $request->validated('user_id'));

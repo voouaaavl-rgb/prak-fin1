@@ -1,3 +1,4 @@
+{{-- Панель администратора: смена статуса, все регистрации, исключение команды, присутствие, история статусов. --}}
 @if ($admin)
     <section class="card" aria-labelledby="status-title">
         <h2 id="status-title" class="card-title">Смена статуса</h2>

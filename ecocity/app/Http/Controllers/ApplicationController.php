@@ -2,18 +2,23 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\VolunteerApplicationStatus;
-use App\Http\Requests\ApplicationIndexRequest;
-use App\Http\Requests\RejectApplicationRequest;
-use App\Models\VolunteerApplication;
-use App\Services\VolunteerApplicationService;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
+use App\Enums\VolunteerApplicationStatus; // VolunteerApplicationStatus — статусы заявки волонтёра с сайта: на рассмотрении, одобрена, отклонена
+use App\Http\Requests\ApplicationIndexRequest; // ApplicationIndexRequest — проверка параметров фильтра списка заявок волонтёров
+use App\Http\Requests\RejectApplicationRequest; // RejectApplicationRequest — проверка формы отклонения заявки волонтёра (обязательна причина)
+use App\Models\VolunteerApplication; // VolunteerApplication — модель заявки волонтёра с сайта, таблица volunteer_applications
+use App\Services\VolunteerApplicationService; // VolunteerApplicationService — приём и рассмотрение заявок волонтёров
+use Illuminate\Http\RedirectResponse; // RedirectResponse — ответ-перенаправление на другую страницу
+use Illuminate\Http\Request; // Request — входящий HTTP-запрос (параметры, пользователь, сессия)
+use Illuminate\Support\Facades\Gate; // Gate — проверка прав доступа (политики)
+use Illuminate\View\View; // View — ответ в виде Blade-шаблона
 
+/**
+ * Контроллер раздела «Заявки волонтёров» (только администратор):
+ * список, просмотр, одобрение и отклонение заявок.
+ */
 class ApplicationController extends Controller
 {
+    /** Список заявок с фильтром по статусу (по умолчанию «на рассмотрении»), поиском и пагинацией. */
     public function index(ApplicationIndexRequest $request): View
     {
         Gate::authorize('viewAny', VolunteerApplication::class);
@@ -41,6 +46,7 @@ class ApplicationController extends Controller
         ]);
     }
 
+    /** Карточка одной заявки. */
     public function show(VolunteerApplication $application): View
     {
         Gate::authorize('view', $application);
@@ -50,6 +56,7 @@ class ApplicationController extends Controller
         ]);
     }
 
+    /** Одобряет заявку: создаёт пользователя с временным паролем и, если указана команда, заявку в неё. */
     public function approve(Request $request, VolunteerApplication $application, VolunteerApplicationService $service): RedirectResponse
     {
         Gate::authorize('review', $application);
@@ -68,6 +75,7 @@ class ApplicationController extends Controller
         return $redirect;
     }
 
+    /** Отклоняет заявку с указанием причины и отправляет письмо заявителю. */
     public function reject(RejectApplicationRequest $request, VolunteerApplication $application, VolunteerApplicationService $service): RedirectResponse
     {
         Gate::authorize('review', $application);

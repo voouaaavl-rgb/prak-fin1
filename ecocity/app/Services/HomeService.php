@@ -2,12 +2,13 @@
 
 namespace App\Services;
 
-use App\Enums\EventStatus;
-use App\Enums\RegistrationStatus;
-use App\Models\Registration;
-use App\Models\User;
-use Illuminate\Support\Facades\Route;
+use App\Enums\EventStatus; // EventStatus — статусы мероприятия: черновик, регистрация открыта/закрыта, завершено, отменено
+use App\Enums\RegistrationStatus; // RegistrationStatus — статусы регистрации команды на мероприятие: подтверждена, в листе ожидания, отменена…
+use App\Models\Registration; // Registration — модель регистрации команды на мероприятие, таблица registrations
+use App\Models\User; // User — модель пользователя, таблица users
+use Illuminate\Support\Facades\Route; // Route — фасад для объявления маршрутов
 
+/** Данные для главной страницы. */
 class HomeService
 {
     /**
