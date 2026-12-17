@@ -59,7 +59,8 @@ class EventQueryService
         }
 
         if (! empty($filters['free'])) {
-            $query->where('events.max_participants', '>', Event::occupiedSubquery());
+            // столбец seats.occupied добавляет scopeWithSeats()
+            $query->whereRaw('events.max_participants > COALESCE(seats.occupied, 0)');
         }
     }
 

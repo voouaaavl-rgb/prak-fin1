@@ -87,25 +87,31 @@ class Event extends Model
     }
 
     /**
-     * Подзапрос занятых мест: число людей в составе подтверждённых регистраций.
+     * Занятые места по всем мероприятиям одной агрегацией (GROUP BY event_id).
      */
-    public static function occupiedSubquery(): \Illuminate\Database\Query\Builder
+    public static function occupiedAggregate(): \Illuminate\Database\Query\Builder
     {
         return DB::table('registration_members')
             ->join('registrations', 'registrations.id', '=', 'registration_members.registration_id')
-            ->whereColumn('registrations.event_id', 'events.id')
             ->where('registrations.status', RegistrationStatus::Confirmed->value)
-            ->selectRaw('COUNT(*)');
+            ->groupBy('registrations.event_id')
+            ->select('registrations.event_id', DB::raw('COUNT(*) AS occupied'));
     }
 
-    /** Добавляет столбец occupied_seats одним подзапросом (без N+1) */
+    /**
+     * Добавляет столбец occupied_seats (без N+1): производная таблица
+     * считается один раз и присоединяется к списку, поэтому фильтр и
+     * сортировка по свободным местам не пересчитывают её для каждой строки.
+     */
     public function scopeWithSeats(Builder $query): Builder
     {
         if ($query->getQuery()->columns === null) {
             $query->select('events.*');
         }
 
-        return $query->selectSub(self::occupiedSubquery(), 'occupied_seats');
+        return $query
+            ->leftJoinSub(self::occupiedAggregate(), 'seats', 'seats.event_id', '=', 'events.id')
+            ->addSelect(DB::raw('COALESCE(seats.occupied, 0) AS occupied_seats'));
     }
 
     public function occupiedSeats(): int
