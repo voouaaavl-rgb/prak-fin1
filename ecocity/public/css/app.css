@@ -433,3 +433,4 @@ details.disclosure[open] > summary { margin-bottom: 12px; }
 .notification { display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; padding: 16px 20px; }
 .notification.is-unread { border-left: 4px solid var(--c-brand); }
 .notification.is-read { opacity: .85; }
+code.json { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; }
