@@ -422,3 +422,8 @@ details.disclosure[open] > summary { margin-bottom: 12px; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+.h3-like { font-size: 1.25rem; }
+.row-action > summary { list-style: none; cursor: pointer; }
+.row-action > summary::-webkit-details-marker { display: none; }
+.row-action[open] > summary { margin-bottom: 8px; }
+.row-action .form { min-width: 220px; }

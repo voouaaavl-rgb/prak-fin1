@@ -4,10 +4,14 @@ use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\InviteController;
+use App\Http\Controllers\JoinRequestController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SeoController;
+use App\Http\Controllers\TeamController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\VolunteerController;
 use App\Http\Middleware\ThrottleVolunteerApplications;
 use Illuminate\Support\Facades\Route;
@@ -52,6 +56,33 @@ Route::middleware('auth')->group(function () {
 });
 
 /*
+| Команды, заявки на вступление, приглашения
+*/
+Route::middleware('auth')->group(function () {
+    Route::get('/teams', [TeamController::class, 'index'])->name('teams.index');
+    Route::get('/teams/new', [TeamController::class, 'create'])->name('teams.create');
+    Route::post('/teams', [TeamController::class, 'store'])->name('teams.store');
+    Route::get('/teams/{team}', [TeamController::class, 'show'])->whereNumber('team')->name('teams.show');
+    Route::get('/teams/{team}/edit', [TeamController::class, 'edit'])->name('teams.edit');
+    Route::put('/teams/{team}', [TeamController::class, 'update'])->name('teams.update');
+    Route::post('/teams/{team}/leave', [TeamController::class, 'leave'])->name('teams.leave');
+    Route::delete('/teams/{team}/members/{member}', [TeamController::class, 'kick'])->scopeBindings()->name('teams.members.destroy');
+    Route::post('/teams/{team}/captain', [TeamController::class, 'transfer'])->name('teams.captain');
+
+    Route::post('/teams/{team}/requests', [JoinRequestController::class, 'store'])->name('join-requests.store');
+    Route::delete('/requests/{joinRequest}', [JoinRequestController::class, 'destroy'])->name('join-requests.destroy');
+    Route::post('/requests/{joinRequest}/approve', [JoinRequestController::class, 'approve'])->name('join-requests.approve');
+    Route::post('/requests/{joinRequest}/reject', [JoinRequestController::class, 'reject'])->name('join-requests.reject');
+
+    Route::post('/teams/{team}/invites', [InviteController::class, 'store'])->name('invites.store');
+    Route::delete('/invites/{invite}', [InviteController::class, 'destroy'])->name('invites.destroy');
+    Route::post('/invite/{token}', [InviteController::class, 'accept'])->name('invites.accept');
+});
+
+// страница приглашения доступна и гостю
+Route::get('/invite/{token}', [InviteController::class, 'show'])->name('invites.show');
+
+/*
 | Администрирование (без отдельной панели и префикса URL)
 */
 Route::middleware('auth')->group(function () {
@@ -59,4 +90,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/applications/{application}', [ApplicationController::class, 'show'])->name('applications.show');
     Route::post('/applications/{application}/approve', [ApplicationController::class, 'approve'])->name('applications.approve');
     Route::post('/applications/{application}/reject', [ApplicationController::class, 'reject'])->name('applications.reject');
+
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::get('/users/export.csv', [UserController::class, 'export'])->name('users.export');
+    Route::post('/users/{user}/block', [UserController::class, 'block'])->name('users.block');
+    Route::post('/users/{user}/unblock', [UserController::class, 'unblock'])->name('users.unblock');
 });
