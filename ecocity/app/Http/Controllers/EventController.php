@@ -8,6 +8,7 @@ use App\Http\Requests\EventFilterRequest;
 use App\Models\Direction;
 use App\Models\Event;
 use App\Services\EventQueryService;
+use App\Services\EventStatusService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -32,7 +33,7 @@ class EventController extends Controller
         ]);
     }
 
-    public function show(Request $request, Event $event): View
+    public function show(Request $request, Event $event, EventStatusService $statuses): View
     {
         Gate::authorize('view', $event);
 
@@ -43,12 +44,23 @@ class EventController extends Controller
         ]);
 
         $active = $event->registrations;
+        $isAdmin = (bool) $request->user()?->isAdmin();
 
         return view('events.show', [
             'event' => $event,
             'occupied' => $event->occupiedSeats(),
             'confirmed' => $active->where('status', RegistrationStatus::Confirmed),
             'waitlist' => $active->where('status', RegistrationStatus::Waitlisted)->values(),
+            'admin' => $isAdmin ? [
+                'transitions' => $statuses->availableTransitions($event),
+                'registrations' => $event->registrations()
+                    ->with(['team', 'members.user'])
+                    ->orderByRaw("FIELD(status, 'confirmed', 'waitlisted') DESC")
+                    ->orderBy('waitlisted_at')
+                    ->orderBy('id')
+                    ->get(),
+                'history' => $event->statusHistory()->with('user')->orderBy('created_at')->orderBy('id')->get(),
+            ] : null,
         ]);
     }
 }

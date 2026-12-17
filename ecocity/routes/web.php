@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\EventAdminController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\EventStatusController;
 use App\Http\Controllers\InviteController;
 use App\Http\Controllers\JoinRequestController;
 use App\Http\Controllers\PageController;
@@ -97,6 +98,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/events/{event}/edit', [EventAdminController::class, 'edit'])->whereNumber('event')->name('events.edit');
     Route::put('/events/{event}', [EventAdminController::class, 'update'])->whereNumber('event')->name('events.update');
     Route::delete('/events/{event}', [EventAdminController::class, 'destroy'])->whereNumber('event')->name('events.destroy');
+    Route::post('/events/{event}/status', [EventStatusController::class, 'update'])->whereNumber('event')->name('events.status');
 
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
     Route::get('/users/export.csv', [UserController::class, 'export'])->name('users.export');
