@@ -23,6 +23,66 @@ class AuditLog extends Model
         'ip_address',
     ];
 
+    /** Названия действий для журнала */
+    public const ACTIONS = [
+        'auth.login' => 'Вход',
+        'auth.login_failed' => 'Неудачная попытка входа',
+        'auth.login_blocked' => 'Вход заблокированного пользователя',
+        'auth.logout' => 'Выход',
+        'user.registered' => 'Регистрация пользователя',
+        'user.profile_updated' => 'Изменение профиля',
+        'user.password_changed' => 'Смена пароля',
+        'user.blocked' => 'Блокировка пользователя',
+        'user.unblocked' => 'Разблокировка пользователя',
+        'volunteer_application.created' => 'Заявка волонтёра подана',
+        'volunteer_application.approved' => 'Заявка волонтёра одобрена',
+        'volunteer_application.rejected' => 'Заявка волонтёра отклонена',
+        'team.created' => 'Создание команды',
+        'team.updated' => 'Изменение команды',
+        'team.member_joined' => 'Вступление в команду',
+        'team.member_left' => 'Выход из команды',
+        'team.member_kicked' => 'Исключение из команды',
+        'team.member_blocked' => 'Исключение из команды (блокировка)',
+        'team.captain_transferred' => 'Передача капитанства',
+        'team.disbanded' => 'Расформирование команды',
+        'join_request.created' => 'Заявка на вступление',
+        'join_request.withdrawn' => 'Заявка на вступление отозвана',
+        'join_request.rejected' => 'Заявка на вступление отклонена',
+        'invite.created' => 'Создание приглашения',
+        'invite.revoked' => 'Отзыв приглашения',
+        'event.created' => 'Создание мероприятия',
+        'event.updated' => 'Изменение мероприятия',
+        'event.deleted' => 'Удаление мероприятия',
+        'event.status_changed' => 'Смена статуса мероприятия',
+        'event.attendance_marked' => 'Отметка присутствия',
+        'registration.created' => 'Регистрация команды',
+        'registration.waitlisted' => 'Постановка в лист ожидания',
+        'registration.confirmed_from_waitlist' => 'Подтверждение из листа ожидания',
+        'registration.cancelled' => 'Отмена регистрации',
+        'registration.excluded' => 'Исключение команды из мероприятия',
+    ];
+
+    /** Названия типов объектов */
+    public const TYPES = [
+        'user' => 'Пользователь',
+        'team' => 'Команда',
+        'joinrequest' => 'Заявка на вступление',
+        'invite' => 'Приглашение',
+        'event' => 'Мероприятие',
+        'registration' => 'Регистрация',
+        'volunteerapplication' => 'Заявка волонтёра',
+    ];
+
+    public function actionLabel(): string
+    {
+        return self::ACTIONS[$this->action] ?? $this->action;
+    }
+
+    public function typeLabel(): string
+    {
+        return self::TYPES[$this->subject_type] ?? (string) $this->subject_type;
+    }
+
     protected function casts(): array
     {
         return [
