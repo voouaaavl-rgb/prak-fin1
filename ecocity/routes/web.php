@@ -7,6 +7,8 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SeoController;
+use App\Http\Controllers\VolunteerController;
+use App\Http\Middleware\ThrottleVolunteerApplications;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -16,6 +18,13 @@ Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/events', [EventController::class, 'index'])->name('events.index');
 Route::get('/events/{event}', [EventController::class, 'show'])->whereNumber('event')->name('events.show');
+
+// Как стать волонтёром: инструкция и предварительная заявка
+Route::get('/volunteer', [VolunteerController::class, 'create'])->name('volunteer');
+Route::post('/volunteer', [VolunteerController::class, 'store'])
+    ->middleware(['guest', ThrottleVolunteerApplications::class])
+    ->name('volunteer.store');
+Route::get('/volunteer/thanks', [VolunteerController::class, 'thanks'])->name('volunteer.thanks');
 
 // SEO: динамические карта сайта и robots.txt
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
